@@ -1,0 +1,992 @@
+diff --git a/Android/app-ui-testing/build.gradle.kts b/Android/app-ui-testing/build.gradle.kts
+index 5553148..5776bfe 100644
+--- a/Android/app-ui-testing/build.gradle.kts
++++ b/Android/app-ui-testing/build.gradle.kts
+@@ -12,7 +12,7 @@ version = "0.1.0-SNAPSHOT"
+ 
+ android {
+     namespace = "com.opencapture.opencine.appuitesting"
+-    defaultConfig { minSdk = 29 }
++    defaultConfig { minSdk = 28 }
+     compileOptions {
+         sourceCompatibility = JavaVersion.VERSION_17
+         targetCompatibility = JavaVersion.VERSION_17
+diff --git a/Android/appkit-native/build.gradle.kts b/Android/appkit-native/build.gradle.kts
+index 8659a7e..3abea08 100644
+--- a/Android/appkit-native/build.gradle.kts
++++ b/Android/appkit-native/build.gradle.kts
+@@ -10,7 +10,7 @@ version = "0.1.0-SNAPSHOT"
+ android {
+     namespace = "com.opencapture.opencine.appkitnative"
+     defaultConfig {
+-        minSdk = 29
++        minSdk = 28
+         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+     }
+     buildFeatures { compose = true }
+diff --git a/Android/appkit-native/src/main/kotlin/com/opencapture/opencine/appkitnative/MonitorLiveFeedHost.kt b/Android/appkit-native/src/main/kotlin/com/opencapture/opencine/appkitnative/MonitorLiveFeedHost.kt
+index 9250728..3db4a50 100644
+--- a/Android/appkit-native/src/main/kotlin/com/opencapture/opencine/appkitnative/MonitorLiveFeedHost.kt
++++ b/Android/appkit-native/src/main/kotlin/com/opencapture/opencine/appkitnative/MonitorLiveFeedHost.kt
+@@ -148,7 +148,9 @@ class MonitorLiveFeedIntegration(
+     internal var faceReadbackDelivery: (Bitmap, Int, () -> Unit) -> Unit = { _, _, deliver -> deliver() }
+ 
+     /** Vulkan when the device has it and it has not crashed this app version's imports. */
+-    fun usesVulkan(context: Context): Boolean = NativeVulkanFeedSession.isAvailable && !crashGuard.isTripped(context)
++    fun usesVulkan(context: Context): Boolean =
++        android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q &&
++            NativeVulkanFeedSession.isAvailable && !crashGuard.isTripped(context)
+ 
+     fun glesFeed(
+         context: Context,
+diff --git a/Android/appkit-sentry/build.gradle.kts b/Android/appkit-sentry/build.gradle.kts
+index 177cbeb..9f788f1 100644
+--- a/Android/appkit-sentry/build.gradle.kts
++++ b/Android/appkit-sentry/build.gradle.kts
+@@ -12,7 +12,7 @@ version = "0.1.0-SNAPSHOT"
+ 
+ android {
+     namespace = "com.opencapture.opencine.appkit.sentry"
+-    defaultConfig { minSdk = 29 }
++    defaultConfig { minSdk = 28 }
+     compileOptions {
+         sourceCompatibility = JavaVersion.VERSION_17
+         targetCompatibility = JavaVersion.VERSION_17
+diff --git a/Android/appkit/build.gradle.kts b/Android/appkit/build.gradle.kts
+index 781aefa..69f9712 100644
+--- a/Android/appkit/build.gradle.kts
++++ b/Android/appkit/build.gradle.kts
+@@ -13,7 +13,7 @@ version = "0.1.0-SNAPSHOT"
+ android {
+     namespace = "com.opencapture.opencine.appkit"
+     defaultConfig {
+-        minSdk = 29
++        minSdk = 28
+         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+     }
+     buildFeatures { compose = true }
+diff --git a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorAppRoot.kt b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorAppRoot.kt
+index bd444fa..24a9010 100644
+--- a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorAppRoot.kt
++++ b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorAppRoot.kt
+@@ -134,7 +134,9 @@ public class MonitorActivityLaunch {
+             navigationBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT),
+         )
+         val window = activity.window
+-        window.isNavigationBarContrastEnforced = false
++        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
++            window.isNavigationBarContrastEnforced = false
++        }
+         window.attributes.layoutInDisplayCutoutMode =
+             if (Build.VERSION.SDK_INT >= 35) WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+             else WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+diff --git a/Android/camera-controls/build.gradle.kts b/Android/camera-controls/build.gradle.kts
+index df2947b..d94bfdf 100644
+--- a/Android/camera-controls/build.gradle.kts
++++ b/Android/camera-controls/build.gradle.kts
+@@ -30,7 +30,7 @@ android {
+     sourceSets { getByName("main").resources.srcDir(stagedLegalResourcesDirectory) }
+     namespace = "com.opencapture.opencine.cameracontrols"
+     defaultConfig {
+-        minSdk = 29
++        minSdk = 28
+         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+     }
+     buildFeatures { compose = true }
+diff --git a/Android/decoder/build.gradle.kts b/Android/decoder/build.gradle.kts
+index 4be7a34..3efa978 100644
+--- a/Android/decoder/build.gradle.kts
++++ b/Android/decoder/build.gradle.kts
+@@ -10,7 +10,7 @@ version = "0.1.0-SNAPSHOT"
+ 
+ android {
+     namespace = "com.opencapture.opencine.decoder"
+-    defaultConfig { minSdk = 29 }
++    defaultConfig { minSdk = 28 }
+     compileOptions {
+         sourceCompatibility = JavaVersion.VERSION_17
+         targetCompatibility = JavaVersion.VERSION_17
+diff --git a/Android/dji/build.gradle.kts b/Android/dji/build.gradle.kts
+index 47acc8c..c60388e 100644
+--- a/Android/dji/build.gradle.kts
++++ b/Android/dji/build.gradle.kts
+@@ -15,7 +15,7 @@ version = "0.1.0-SNAPSHOT"
+ android {
+     namespace = "com.opencapture.opencine.dji"
+     defaultConfig {
+-        minSdk = 29
++        minSdk = 28
+         consumerProguardFiles("consumer-rules.pro")
+     }
+     compileOptions {
+diff --git a/Android/frameio/build.gradle.kts b/Android/frameio/build.gradle.kts
+index 864c733..4ff7109 100644
+--- a/Android/frameio/build.gradle.kts
++++ b/Android/frameio/build.gradle.kts
+@@ -15,7 +15,7 @@ version = "0.1.0-SNAPSHOT"
+ android {
+     namespace = "com.opencapture.opencine.frameio"
+     defaultConfig {
+-        minSdk = 29
++        minSdk = 28
+         consumerProguardFiles("consumer-rules.pro")
+     }
+     compileOptions {
+diff --git a/Android/gyro/build.gradle.kts b/Android/gyro/build.gradle.kts
+index b2bf434..a87170b 100644
+--- a/Android/gyro/build.gradle.kts
++++ b/Android/gyro/build.gradle.kts
+@@ -15,7 +15,7 @@ val repositoryRoot: File = projectDir.resolve("../..")
+ android {
+     namespace = "com.opencapture.opencine.gyro"
+     defaultConfig {
+-        minSdk = 29
++        minSdk = 28
+         consumerProguardFiles("consumer-rules.pro")
+     }
+     compileOptions {
+diff --git a/Android/insta360-luna/build.gradle.kts b/Android/insta360-luna/build.gradle.kts
+index 20a1848..9cd2a21 100644
+--- a/Android/insta360-luna/build.gradle.kts
++++ b/Android/insta360-luna/build.gradle.kts
+@@ -9,7 +9,7 @@ version = "0.1.0-SNAPSHOT"
+ android {
+     namespace = "com.opencapture.opencine.insta360.luna"
+     // 37 like OpenCineUI: no AAR-metadata exemption needed.
+-    defaultConfig { minSdk = 29 }
++    defaultConfig { minSdk = 28 }
+     compileOptions {
+         sourceCompatibility = JavaVersion.VERSION_17
+         targetCompatibility = JavaVersion.VERSION_17
+diff --git a/Android/media3/build.gradle.kts b/Android/media3/build.gradle.kts
+index df900f1..b35289a 100644
+--- a/Android/media3/build.gradle.kts
++++ b/Android/media3/build.gradle.kts
+@@ -11,7 +11,7 @@ version = "0.1.0-SNAPSHOT"
+ 
+ android {
+     namespace = "com.opencapture.opencine.media3"
+-    defaultConfig { minSdk = 29 }
++    defaultConfig { minSdk = 28 }
+     compileOptions {
+         sourceCompatibility = JavaVersion.VERSION_17
+         targetCompatibility = JavaVersion.VERSION_17
+diff --git a/Android/monitor-ui/build.gradle.kts b/Android/monitor-ui/build.gradle.kts
+index 5848ad2..b5f685f 100644
+--- a/Android/monitor-ui/build.gradle.kts
++++ b/Android/monitor-ui/build.gradle.kts
+@@ -10,7 +10,7 @@ version = "0.1.0-SNAPSHOT"
+ android {
+     namespace = "com.opencapture.monitorui"
+     defaultConfig {
+-        minSdk = 29
++        minSdk = 28
+         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+     }
+     buildFeatures { compose = true }
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorAssistPalette.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorAssistPalette.kt
+index 0647f88..12a4c9f 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorAssistPalette.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorAssistPalette.kt
+@@ -277,8 +277,7 @@ fun <T> MonitorAssistPalette(tools: List<T>, portrait: Boolean, locked: Boolean,
+                             val down = awaitFirstDown(requireUnconsumed = false)
+                             val nativeDown = currentEvent.motionEvent ?: return@awaitEachGesture
+                             val nativeId = nativeDown.getPointerId(nativeDown.actionIndex)
+-                            val start = Offset(nativeDown.getRawX(nativeDown.actionIndex),
+-                                nativeDown.getRawY(nativeDown.actionIndex))
++                            val start = rawScreenOffset(nativeDown, nativeDown.actionIndex)
+                             val plateBottom = slotBottomScreen[0]
+                             val wasExpanded = expanded
+                             var armed = false
+@@ -296,7 +295,7 @@ fun <T> MonitorAssistPalette(tools: List<T>, portrait: Boolean, locked: Boolean,
+                                     if (motion.actionMasked == MotionEvent.ACTION_CANCEL || motion.pointerCount != 1) break
+                                     val index = motion.findPointerIndex(nativeId)
+                                     if (index < 0) break
+-                                    val screen = Offset(motion.getRawX(index), motion.getRawY(index))
++                                    val screen = rawScreenOffset(motion, index)
+                                     tracker.addPosition(change.uptimeMillis, screen)
+                                     if (!change.pressed) {
+                                         released = motion.actionMasked == MotionEvent.ACTION_UP
+@@ -443,3 +442,13 @@ fun <T> MonitorAssistPalette(tools: List<T>, portrait: Boolean, locked: Boolean,
+         }
+     }
+ }
++
++private fun rawScreenOffset(motion: MotionEvent, index: Int): Offset =
++    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
++        Offset(motion.getRawX(index), motion.getRawY(index))
++    } else {
++        Offset(
++            motion.rawX + (motion.getX(index) - motion.x),
++            motion.rawY + (motion.getY(index) - motion.y),
++        )
++    }
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorCompactTelemetryRow.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorCompactTelemetryRow.kt
+index bb1c90d..ba84d00 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorCompactTelemetryRow.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorCompactTelemetryRow.kt
+@@ -107,7 +107,11 @@ fun rememberMonitorTopCutout(): MonitorRect? {
+     // Reading the inset subscribes to cutout changes (rotation, folding); the shape comes from the view.
+     val top = WindowInsets.displayCutout.getTop(density)
+     return remember(view, density, top) {
+-        val rect = view.rootWindowInsets?.displayCutout?.boundingRectTop
++        val cutout = view.rootWindowInsets?.displayCutout
++        val rect =
++            if (cutout == null) null
++            else if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) cutout.boundingRectTop
++            else cutout.boundingRects.firstOrNull { !it.isEmpty && it.top <= 0 && it.bottom > 0 }
+         if (top <= 0 || rect == null || rect.isEmpty) null else with(density) {
+             MonitorRect(rect.left.toDp().value, rect.top.toDp().value, rect.width().toDp().value, rect.height().toDp().value)
+         }
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorZoomRuler.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorZoomRuler.kt
+index d2a7659..8d42dcf 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorZoomRuler.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorZoomRuler.kt
+@@ -146,17 +146,41 @@ private data class ZoomRulerGeometry(
+ @Suppress("DEPRECATION")
+ private fun physicalZoomInsets(view: android.view.View, observed: IntRect): IntRect {
+     val insets = view.rootWindowInsets ?: return observed
+-    val bars = if (android.os.Build.VERSION.SDK_INT >= 30) {
+-        insets.getInsetsIgnoringVisibility(android.view.WindowInsets.Type.systemBars() or
+-            android.view.WindowInsets.Type.displayCutout())
+-    } else android.graphics.Insets.of(insets.stableInsetLeft, insets.stableInsetTop,
+-        insets.stableInsetRight, insets.stableInsetBottom)
+     val cutout = insets.displayCutout
+-    val waterfall = if (android.os.Build.VERSION.SDK_INT >= 30) cutout?.waterfallInsets else null
+-    return IntRect(maxOf(bars.left, cutout?.safeInsetLeft ?: 0, waterfall?.left ?: 0),
+-        maxOf(bars.top, cutout?.safeInsetTop ?: 0, waterfall?.top ?: 0),
+-        maxOf(bars.right, cutout?.safeInsetRight ?: 0, waterfall?.right ?: 0),
+-        maxOf(bars.bottom, cutout?.safeInsetBottom ?: 0, waterfall?.bottom ?: 0))
++    val barLeft: Int
++    val barTop: Int
++    val barRight: Int
++    val barBottom: Int
++    val wfLeft: Int
++    val wfTop: Int
++    val wfRight: Int
++    val wfBottom: Int
++    if (android.os.Build.VERSION.SDK_INT >= 30) {
++        val bars = insets.getInsetsIgnoringVisibility(android.view.WindowInsets.Type.systemBars() or
++            android.view.WindowInsets.Type.displayCutout())
++        barLeft = bars.left
++        barTop = bars.top
++        barRight = bars.right
++        barBottom = bars.bottom
++        val waterfall = cutout?.waterfallInsets
++        wfLeft = waterfall?.left ?: 0
++        wfTop = waterfall?.top ?: 0
++        wfRight = waterfall?.right ?: 0
++        wfBottom = waterfall?.bottom ?: 0
++    } else {
++        barLeft = insets.stableInsetLeft
++        barTop = insets.stableInsetTop
++        barRight = insets.stableInsetRight
++        barBottom = insets.stableInsetBottom
++        wfLeft = 0
++        wfTop = 0
++        wfRight = 0
++        wfBottom = 0
++    }
++    return IntRect(maxOf(barLeft, cutout?.safeInsetLeft ?: 0, wfLeft),
++        maxOf(barTop, cutout?.safeInsetTop ?: 0, wfTop),
++        maxOf(barRight, cutout?.safeInsetRight ?: 0, wfRight),
++        maxOf(barBottom, cutout?.safeInsetBottom ?: 0, wfBottom))
+ }
+ 
+ /**
+diff --git a/Android/native-runtime/build.gradle.kts b/Android/native-runtime/build.gradle.kts
+index 1874f34..69cf73a 100644
+--- a/Android/native-runtime/build.gradle.kts
++++ b/Android/native-runtime/build.gradle.kts
+@@ -9,7 +9,7 @@ version = "0.1.0-SNAPSHOT"
+ 
+ android {
+     namespace = "com.opencapture.opencine.runtime"
+-    defaultConfig { minSdk = 29 }
++    defaultConfig { minSdk = 28 }
+     compileOptions {
+         sourceCompatibility = JavaVersion.VERSION_17
+         targetCompatibility = JavaVersion.VERSION_17
+diff --git a/Android/native-runtime/src/main/kotlin/com/opencapture/opencine/runtime/NativeGlesFeedSession.kt b/Android/native-runtime/src/main/kotlin/com/opencapture/opencine/runtime/NativeGlesFeedSession.kt
+index 16e8e5a..d9eebe9 100644
+--- a/Android/native-runtime/src/main/kotlin/com/opencapture/opencine/runtime/NativeGlesFeedSession.kt
++++ b/Android/native-runtime/src/main/kotlin/com/opencapture/opencine/runtime/NativeGlesFeedSession.kt
+@@ -9,6 +9,7 @@ import android.opengl.EGLDisplay
+ import android.opengl.EGLSurface
+ import android.opengl.GLES11Ext
+ import android.opengl.GLES20
++import android.os.Build
+ import android.os.Handler
+ import android.os.Looper
+ import android.os.PowerManager
+@@ -254,7 +255,9 @@ class NativeGlesFeedSession(
+         val thermal =
+             runCatching {
+                 val pm = appContext.getSystemService(Context.POWER_SERVICE) as PowerManager
+-                ScopeSampler.thermalMultiplier(pm.currentThermalStatus, pm.isPowerSaveMode)
++                val status =
++                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) pm.currentThermalStatus else 0
++                ScopeSampler.thermalMultiplier(status, pm.isPowerSaveMode)
+             }.getOrDefault(1.0)
+         val backdropTicket = if (sourceCurrent(sourceEpoch)) {
+             backdrop?.acquire(this, now)
+diff --git a/Android/native-runtime/src/main/kotlin/com/opencapture/opencine/runtime/NativeVulkanFeedSession.kt b/Android/native-runtime/src/main/kotlin/com/opencapture/opencine/runtime/NativeVulkanFeedSession.kt
+index 011159d..5c5da6c 100644
+--- a/Android/native-runtime/src/main/kotlin/com/opencapture/opencine/runtime/NativeVulkanFeedSession.kt
++++ b/Android/native-runtime/src/main/kotlin/com/opencapture/opencine/runtime/NativeVulkanFeedSession.kt
+@@ -5,6 +5,7 @@ import android.graphics.ImageFormat
+ import android.media.Image
+ import android.hardware.HardwareBuffer
+ import android.media.ImageReader
++import android.os.Build
+ import android.os.Handler
+ import android.os.HandlerThread
+ import android.os.Looper
+@@ -508,9 +509,14 @@ class NativeVulkanFeedSession(
+         val h = sourceH.coerceAtLeast(2)
+         // PRIVATE without usage requests usage 0. Vulkan requires GPU_SAMPLED_IMAGE
+         // on an imported AHB; MediaTek gralloc SIGSEGVs without it (ANDROID-E).
+-        val next = ImageReader.newInstance(
+-            w, h, ImageFormat.PRIVATE, 5, HardwareBuffer.USAGE_GPU_SAMPLED_IMAGE,
+-        )
++        val next =
++            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
++                ImageReader.newInstance(
++                    w, h, ImageFormat.PRIVATE, 5, HardwareBuffer.USAGE_GPU_SAMPLED_IMAGE,
++                )
++            } else {
++                ImageReader.newInstance(w, h, ImageFormat.PRIVATE, 5)
++            }
+         reader = next
+         val readerTicket = readerLifetime.start()
+         readerGeneration = readerTicket
+@@ -591,7 +597,9 @@ class NativeVulkanFeedSession(
+                     runCatching {
+                         val pm =
+                             appContext.getSystemService(Context.POWER_SERVICE) as PowerManager
+-                        ScopeSampler.thermalMultiplier(pm.currentThermalStatus, pm.isPowerSaveMode)
++                        val status =
++                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) pm.currentThermalStatus else 0
++                        ScopeSampler.thermalMultiplier(status, pm.isPowerSaveMode)
+                     }.getOrDefault(1.0)
+                 val intervalNs = policy.tapIntervalNs(thermal, backdrop?.hasDemand(this) == true)
+                 scopeIntervalNs = policy.minIntervalNs(thermal)
+diff --git a/Android/nikon-wire/build.gradle.kts b/Android/nikon-wire/build.gradle.kts
+index 8736e59..25b51e8 100644
+--- a/Android/nikon-wire/build.gradle.kts
++++ b/Android/nikon-wire/build.gradle.kts
+@@ -8,7 +8,7 @@ version = "0.1.0-SNAPSHOT"
+ 
+ android {
+     namespace = "com.opencapture.opencine.nikonwire"
+-    defaultConfig { minSdk = 29 }
++    defaultConfig { minSdk = 28 }
+     compileOptions {
+         sourceCompatibility = JavaVersion.VERSION_17
+         targetCompatibility = JavaVersion.VERSION_17
+diff --git a/Android/nikon/build.gradle.kts b/Android/nikon/build.gradle.kts
+index 18b7a97..eca51bc 100644
+--- a/Android/nikon/build.gradle.kts
++++ b/Android/nikon/build.gradle.kts
+@@ -15,7 +15,7 @@ version = "0.1.0-SNAPSHOT"
+ android {
+     namespace = "com.opencapture.opencine.nikon"
+     defaultConfig {
+-        minSdk = 29
++        minSdk = 28
+         consumerProguardFiles("consumer-rules.pro")
+     }
+     compileOptions {
+diff --git a/Android/platform/build.gradle.kts b/Android/platform/build.gradle.kts
+index 83ab5c9..c50b9a9 100644
+--- a/Android/platform/build.gradle.kts
++++ b/Android/platform/build.gradle.kts
+@@ -9,7 +9,7 @@ version = "0.1.0-SNAPSHOT"
+ 
+ android {
+     namespace = "com.opencapture.opencine.platform"
+-    defaultConfig { minSdk = 29 }
++    defaultConfig { minSdk = 28 }
+     compileOptions {
+         sourceCompatibility = JavaVersion.VERSION_17
+         targetCompatibility = JavaVersion.VERSION_17
+diff --git a/Android/platform/src/main/kotlin/com/opencapture/opencine/platform/CameraApJoiner.kt b/Android/platform/src/main/kotlin/com/opencapture/opencine/platform/CameraApJoiner.kt
+index 442ed43..171a1bc 100644
+--- a/Android/platform/src/main/kotlin/com/opencapture/opencine/platform/CameraApJoiner.kt
++++ b/Android/platform/src/main/kotlin/com/opencapture/opencine/platform/CameraApJoiner.kt
+@@ -9,8 +9,10 @@ import android.net.ConnectivityManager
+ import android.net.Network
+ import android.net.NetworkCapabilities
+ import android.net.NetworkRequest
++import android.net.wifi.WifiConfiguration
+ import android.net.wifi.WifiManager
+ import android.net.wifi.WifiNetworkSpecifier
++import android.os.Build
+ import android.os.Handler
+ import android.os.Looper
+ import android.os.PatternMatcher
+@@ -72,6 +74,9 @@ class CameraApJoiner(context: Context, private val policy: CameraApJoinPolicy =
+     private var joinContinuation: CancellableContinuation<Boolean>? = null
+     private var boundNetwork: Network? = null
+     private var reassociationGrace: Runnable? = null
++    private var legacyTimeout: Runnable? = null
++    private var legacyNetworkId: Int? = null
++    private var legacyCreatedNetwork: Boolean = false
+ 
+     /** The path is gone: the reassociation grace expired, or Android refused the process bind. */
+     var onPathLost: (() -> Unit)? = null
+@@ -249,23 +254,41 @@ class CameraApJoiner(context: Context, private val policy: CameraApJoinPolicy =
+     }
+ 
+     /** Caller holds the operation fence through process unbind and unregister. */
++    @Suppress("DEPRECATION")
+     private fun releaseResources() {
+         val toUnregister: ConnectivityManager.NetworkCallback?
+         val pending: CancellableContinuation<Boolean>?
+         val waiters: List<ReassociationWaiter>
++        val timeoutToCancel: Runnable?
++        val legacyNetId: Int?
++        val removeLegacy: Boolean
+         synchronized(lock) {
+             toUnregister = callback
+             pending = joinContinuation
+             waiters = reassociationWaiters.toList()
++            timeoutToCancel = legacyTimeout
++            legacyNetId = legacyNetworkId
++            removeLegacy = legacyCreatedNetwork
+             callback = null
+             joinContinuation = null
++            legacyTimeout = null
++            legacyNetworkId = null
++            legacyCreatedNetwork = false
+             reassociationWaiters.clear()
+             boundNetwork = null
+             availability.release()
+             cancelReassociationGraceLocked()
+         }
++        timeoutToCancel?.let { mainHandler.removeCallbacks(it) }
+         connectivity.bindProcessToNetwork(null)
+         toUnregister?.let { val _ = runCatching { connectivity.unregisterNetworkCallback(it) } }
++        if (legacyNetId != null) {
++            runCatching {
++                wifi?.disableNetwork(legacyNetId)
++                if (removeLegacy) wifi?.removeNetwork(legacyNetId)
++                wifi?.reconnect()
++            }
++        }
+         pending?.resumeValue(false)
+         waiters.forEach { it.continuation.resumeValue(false) }
+     }
+@@ -279,6 +302,9 @@ class CameraApJoiner(context: Context, private val policy: CameraApJoinPolicy =
+         hidden: Boolean,
+         matchPrefix: Boolean,
+     ): Boolean {
++        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
++            return requestLegacyWifiNetwork(attempt, ssid, passphrase, timeoutMillis, hidden, matchPrefix)
++        }
+         val specifier =
+             WifiNetworkSpecifier.Builder()
+                 .apply {
+@@ -350,6 +376,144 @@ class CameraApJoiner(context: Context, private val policy: CameraApJoinPolicy =
+         }
+     }
+ 
++    /** Android 9 (API 28) fallback using WifiManager + WifiConfiguration instead of WifiNetworkSpecifier. */
++    @Suppress("DEPRECATION")
++    @SuppressLint("MissingPermission")
++    private suspend fun requestLegacyWifiNetwork(
++        attempt: CallbackOperationOwner.Token<ConnectivityManager.NetworkCallback>,
++        ssid: String,
++        passphrase: String?,
++        timeoutMillis: Int,
++        hidden: Boolean,
++        matchPrefix: Boolean,
++    ): Boolean {
++        val manager = wifi ?: return false
++        val targetSsid =
++            if (matchPrefix) {
++                runCatching {
++                    manager.scanResults.firstOrNull { result ->
++                        result.SSID?.trim()?.removeSurrounding("\"")?.startsWith(ssid, ignoreCase = true) == true
++                    }?.SSID?.trim()?.removeSurrounding("\"")
++                }.getOrNull() ?: ssid
++            } else {
++                ssid
++            }
++        val quotedSsid = "\"$targetSsid\""
++        val existingId =
++            runCatching {
++                manager.configuredNetworks?.firstOrNull { it.SSID == quotedSsid }?.networkId
++            }.getOrNull()
++        val config =
++            WifiConfiguration().apply {
++                SSID = quotedSsid
++                hiddenSSID = hidden
++                if (passphrase.isNullOrEmpty()) {
++                    allowedKeyManagement.set(WifiConfiguration.KeyMgmt.NONE)
++                } else {
++                    preSharedKey = "\"$passphrase\""
++                    allowedKeyManagement.set(WifiConfiguration.KeyMgmt.WPA_PSK)
++                }
++            }
++        val createdNew: Boolean
++        val netId =
++            if (existingId != null && existingId != -1) {
++                // Re-use if removing/re-adding fails (OEMs sometimes forbid removing user-saved configs).
++                val added = runCatching {
++                    if (manager.removeNetwork(existingId)) manager.addNetwork(config) else -1
++                }.getOrDefault(-1)
++                if (added != -1) {
++                    createdNew = true
++                    added
++                } else {
++                    createdNew = false
++                    existingId
++                }
++            } else {
++                val added = runCatching { manager.addNetwork(config) }.getOrDefault(-1)
++                createdNew = added != -1
++                added
++            }
++        if (netId == -1) {
++            policy.log("info", "wifi", "wifi: legacy addNetwork failed for $targetSsid")
++            return adoptJoinedNetwork()
++        }
++        val request =
++            NetworkRequest.Builder()
++                .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
++                .build()
++        return suspendCancellableCoroutine { continuation ->
++            val networkCallback =
++                object : ConnectivityManager.NetworkCallback() {
++                    override fun onAvailable(network: Network) {
++                        val matchesAddress = ipv4Addresses(network).any(policy.isCameraClientAddress)
++                        val connectedSsid = runCatching { manager.connectionInfo?.ssid?.removeSurrounding("\"") }.getOrNull()
++                        val matchesSsid = connectedSsid != null && connectedSsid != "<unknown ssid>" &&
++                            if (matchPrefix) connectedSsid.startsWith(ssid, ignoreCase = true)
++                            else policy.scanMatches(connectedSsid, targetSsid)
++                        if (!matchesAddress && !matchesSsid) return
++                        operations.runIfCurrent(attempt, this) {
++                            synchronized(lock) {
++                                legacyTimeout?.let { mainHandler.removeCallbacks(it) }
++                                legacyTimeout = null
++                            }
++                        }
++                        handleAvailable(attempt, this, network)
++                    }
++
++                    override fun onLost(network: Network) {
++                        handleLost(attempt, this, network)
++                    }
++                }
++            val timeout =
++                Runnable {
++                    operations.runIfCurrent(attempt, networkCallback) {
++                        policy.log("info", "wifi", "wifi: legacy join unavailable after ${timeoutMillis}ms")
++                        release(attempt)
++                    }
++                }
++            val installed =
++                operations.runIfCurrent(attempt) {
++                    operations.attach(attempt, networkCallback)
++                    synchronized(lock) {
++                        availability.requestStarted()
++                        callback = networkCallback
++                        joinContinuation = continuation
++                        legacyNetworkId = netId
++                        legacyCreatedNetwork = createdNew
++                        legacyTimeout = timeout
++                    }
++                }
++            if (!installed) {
++                continuation.resume(false)
++                return@suspendCancellableCoroutine
++            }
++            mainHandler.post {
++                operations.runIfCurrent(attempt, networkCallback) {
++                    if (!continuation.isActive) {
++                        release(attempt)
++                        return@runIfCurrent
++                    }
++                    try {
++                        policy.log("info", "wifi", "wifi: legacy request $targetSsid timeout=${timeoutMillis}ms hidden=$hidden")
++                        connectivity.registerNetworkCallback(request, networkCallback, mainHandler)
++                        mainHandler.postDelayed(timeout, timeoutMillis.toLong())
++                        manager.disconnect()
++                        if (!manager.enableNetwork(netId, true)) {
++                            policy.log("info", "wifi", "wifi: legacy enableNetwork returned false")
++                            release(attempt)
++                            return@runIfCurrent
++                        }
++                        manager.reconnect()
++                    } catch (error: RuntimeException) {
++                        policy.log("info", "wifi", "wifi: legacy request failed ${error.javaClass.simpleName}")
++                        release(attempt)
++                    }
++                }
++            }
++            continuation.invokeOnCancellation { release(attempt) }
++        }
++    }
++
+     private fun kickWifiScan() {
+         val manager = wifi ?: return
+         try {
+diff --git a/Android/platform/src/main/kotlin/com/opencapture/opencine/platform/SharedWiFiPath.kt b/Android/platform/src/main/kotlin/com/opencapture/opencine/platform/SharedWiFiPath.kt
+index 63862cc..c0a687d 100644
+--- a/Android/platform/src/main/kotlin/com/opencapture/opencine/platform/SharedWiFiPath.kt
++++ b/Android/platform/src/main/kotlin/com/opencapture/opencine/platform/SharedWiFiPath.kt
+@@ -6,8 +6,10 @@ import android.net.ConnectivityManager
+ import android.net.Network
+ import android.net.NetworkCapabilities
+ import android.net.NetworkRequest
++import android.net.wifi.WifiConfiguration
+ import android.net.wifi.WifiManager
+ import android.net.wifi.WifiNetworkSpecifier
++import android.os.Build
+ import android.os.Handler
+ import android.os.Looper
+ import com.opencapture.opencine.core.StationHostPath
+@@ -48,6 +50,8 @@ open class SharedWiFiPath(
+     private var requested: Network? = null
+     private var callback: ConnectivityManager.NetworkCallback? = null
+     private var processBound = false
++    private var legacyNetworkId: Int? = null
++    private var legacyCreatedNetwork = false
+     private val owned = OwnedStationJoin(
+         object : StationRequestPort {
+             override fun currentSsid(): String? = this@SharedWiFiPath.currentSsid()
+@@ -126,6 +130,9 @@ open class SharedWiFiPath(
+ 
+     /** The system request for [ssid]: true once joined, else its own request is unregistered. */
+     private suspend fun requestNetwork(ssid: String, password: String): Boolean {
++        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
++            return requestLegacyNetwork(ssid, password)
++        }
+         val builder = WifiNetworkSpecifier.Builder().setSsid(ssid)
+         if (password.isNotEmpty()) builder.setWpa2Passphrase(password)
+         val request = NetworkRequest.Builder()
+@@ -170,6 +177,106 @@ open class SharedWiFiPath(
+         return address(false) != null
+     }
+ 
++    /** Android 9 (API 28) fallback using WifiManager + WifiConfiguration instead of WifiNetworkSpecifier. */
++    @Suppress("DEPRECATION")
++    @SuppressLint("MissingPermission")
++    private suspend fun requestLegacyNetwork(ssid: String, password: String): Boolean {
++        val manager = wifi ?: return false
++        val quotedSsid = "\"$ssid\""
++        val existingId = runCatching {
++            manager.configuredNetworks?.firstOrNull { it.SSID == quotedSsid }?.networkId
++        }.getOrNull()
++        val config = WifiConfiguration().apply {
++            SSID = quotedSsid
++            if (password.isEmpty()) {
++                allowedKeyManagement.set(WifiConfiguration.KeyMgmt.NONE)
++            } else {
++                preSharedKey = "\"$password\""
++                allowedKeyManagement.set(WifiConfiguration.KeyMgmt.WPA_PSK)
++            }
++        }
++        val createdNew: Boolean
++        val netId = if (existingId != null && existingId != -1) {
++            val added = runCatching {
++                if (manager.removeNetwork(existingId)) manager.addNetwork(config) else -1
++            }.getOrDefault(-1)
++            if (added != -1) {
++                createdNew = true
++                added
++            } else {
++                createdNew = false
++                existingId
++            }
++        } else {
++            val added = runCatching { manager.addNetwork(config) }.getOrDefault(-1)
++            createdNew = added != -1
++            added
++        }
++        if (netId == -1) {
++            log("info", "wifi", "legacy shared Wi-Fi addNetwork failed")
++            return currentSsid() == ssid && address(false) != null
++        }
++        synchronized(lock) {
++            legacyNetworkId = netId
++            legacyCreatedNetwork = createdNew
++        }
++        val previousNetwork = wifiNetwork()
++        val request = NetworkRequest.Builder()
++            .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
++            .build()
++        log("info", "wifi", "request shared Wi-Fi (legacy)")
++        var registered: ConnectivityManager.NetworkCallback? = null
++        val network = withTimeoutOrNull(JOIN_TIMEOUT_MS.toLong()) {
++            suspendCancellableCoroutine<Network?> { continuation ->
++                val networkCallback = object : ConnectivityManager.NetworkCallback() {
++                    override fun onAvailable(network: Network) {
++                        val seen = currentSsid()
++                        if (seen != null && seen != ssid) return
++                        if (seen == null && network == previousNetwork) return
++                        synchronized(lock) { requested = network }
++                        if (continuation.isActive) continuation.resume(network)
++                    }
++
++                    override fun onLost(network: Network) {
++                        synchronized(lock) { if (requested == network) requested = null }
++                    }
++                }
++                registered = networkCallback
++                synchronized(lock) { callback = networkCallback }
++                runCatching {
++                    connectivity?.registerNetworkCallback(request, networkCallback, main)
++                    manager.disconnect()
++                    if (!manager.enableNetwork(netId, true)) {
++                        if (continuation.isActive) continuation.resume(null)
++                    } else {
++                        manager.reconnect()
++                    }
++                }.onFailure { if (continuation.isActive) continuation.resume(null) }
++                continuation.invokeOnCancellation { unregister(networkCallback) }
++            }
++        }
++        if (network == null) {
++            registered?.let(::unregister)
++            runCatching {
++                manager.disableNetwork(netId)
++                if (createdNew) manager.removeNetwork(netId)
++                manager.reconnect()
++            }
++            synchronized(lock) {
++                if (legacyNetworkId == netId) {
++                    legacyNetworkId = null
++                    legacyCreatedNetwork = false
++                }
++            }
++            return false
++        }
++        repeat(60) {
++            if (address(false) != null) return true
++            delay(200)
++        }
++        return address(false) != null
++    }
++
+     /** Unregisters [own] if it is still the path's request; never another join's request. */
+     private fun unregister(own: ConnectivityManager.NetworkCallback) {
+         val mine = synchronized(lock) {
+@@ -189,19 +296,38 @@ open class SharedWiFiPath(
+      */
+     fun release(owner: Any): Boolean = owned.release(owner)
+ 
++    @Suppress("DEPRECATION")
+     private fun letGo() {
+-        val (registered, unbind) = synchronized(lock) {
++        val (registered, unbind, legacyNetId, removeLegacy) = synchronized(lock) {
+             val current = callback
+             val bound = processBound
++            val netId = legacyNetworkId
++            val remove = legacyCreatedNetwork
+             callback = null
+             requested = null
+             processBound = false
+-            current to bound
++            legacyNetworkId = null
++            legacyCreatedNetwork = false
++            LegacyRelease(current, bound, netId, remove)
+         }
+         if (unbind) { val _ = runCatching { connectivity?.bindProcessToNetwork(null) } }
+         registered?.let { val _ = runCatching { connectivity?.unregisterNetworkCallback(it) } }
++        if (legacyNetId != null) {
++            runCatching {
++                wifi?.disableNetwork(legacyNetId)
++                if (removeLegacy) wifi?.removeNetwork(legacyNetId)
++                wifi?.reconnect()
++            }
++        }
+     }
+ 
++    private data class LegacyRelease(
++        val callback: ConnectivityManager.NetworkCallback?,
++        val unbind: Boolean,
++        val netId: Int?,
++        val remove: Boolean,
++    )
++
+     /**
+      * Routes the whole process over this path's Wi-Fi until [release], so traffic that cannot bind
+      * its own sockets (an HTTP client) reaches hosts on it even when the Wi-Fi has no internet.
+diff --git a/Android/platform/src/main/kotlin/com/opencapture/opencine/platform/WifiLowLatencyLock.kt b/Android/platform/src/main/kotlin/com/opencapture/opencine/platform/WifiLowLatencyLock.kt
+index 3d3c08c..d6bdf3f 100644
+--- a/Android/platform/src/main/kotlin/com/opencapture/opencine/platform/WifiLowLatencyLock.kt
++++ b/Android/platform/src/main/kotlin/com/opencapture/opencine/platform/WifiLowLatencyLock.kt
+@@ -3,6 +3,7 @@ package com.opencapture.opencine.platform
+ import android.annotation.SuppressLint
+ import android.content.Context
+ import android.net.wifi.WifiManager
++import android.os.Build
+ import android.util.Log
+ 
+ /**
+@@ -20,13 +21,20 @@ class WifiLowLatencyLock(context: Context) {
+ 
+     /** Idempotent. */
+     @SuppressLint("MissingPermission")
++    @Suppress("DEPRECATION")
+     fun acquire() {
+         if (lock?.isHeld == true) return
+         val manager = wifi ?: return
++        val mode =
++            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
++                WifiManager.WIFI_MODE_FULL_LOW_LATENCY
++            } else {
++                WifiManager.WIFI_MODE_FULL_HIGH_PERF
++            }
+         val held =
+             runCatching {
+                     manager
+-                        .createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, TAG)
++                        .createWifiLock(mode, TAG)
+                         .apply {
+                             setReferenceCounted(false)
+                             acquire()
+diff --git a/Android/relay-runtime/build.gradle.kts b/Android/relay-runtime/build.gradle.kts
+index c167b95..0e82dc6 100644
+--- a/Android/relay-runtime/build.gradle.kts
++++ b/Android/relay-runtime/build.gradle.kts
+@@ -9,7 +9,7 @@ version = "0.1.0-SNAPSHOT"
+ android {
+     namespace = "com.opencapture.opencine.relayruntime"
+     defaultConfig {
+-        minSdk = 29
++        minSdk = 28
+         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+     }
+     compileOptions {
+diff --git a/Android/streaming/build.gradle.kts b/Android/streaming/build.gradle.kts
+index 9444121..3142f1a 100644
+--- a/Android/streaming/build.gradle.kts
++++ b/Android/streaming/build.gradle.kts
+@@ -15,7 +15,7 @@ val repositoryRoot: File = projectDir.resolve("../..")
+ android {
+     namespace = "com.opencapture.opencine.streaming"
+     defaultConfig {
+-        minSdk = 29
++        minSdk = 28
+         consumerProguardFiles("consumer-rules.pro")
+     }
+     compileOptions {
+diff --git a/Android/streaming/src/main/kotlin/com/opencapture/opencine/streaming/StreamDeviceWarnings.kt b/Android/streaming/src/main/kotlin/com/opencapture/opencine/streaming/StreamDeviceWarnings.kt
+index b4f12fc..5a395cf 100644
+--- a/Android/streaming/src/main/kotlin/com/opencapture/opencine/streaming/StreamDeviceWarnings.kt
++++ b/Android/streaming/src/main/kotlin/com/opencapture/opencine/streaming/StreamDeviceWarnings.kt
+@@ -5,6 +5,7 @@ import android.content.Context
+ import android.content.Intent
+ import android.content.IntentFilter
+ import android.os.BatteryManager
++import android.os.Build
+ import android.os.PowerManager
+ import java.util.concurrent.Executor
+ 
+@@ -39,15 +40,25 @@ private const val LOW_BATTERY_PERCENT = 15
+ class StreamDeviceMonitor(context: Context, private val executor: Executor) {
+     private val app = context.applicationContext
+     private val power = app.getSystemService(PowerManager::class.java)
+-    private var thermal = power?.currentThermalStatus ?: PowerManager.THERMAL_STATUS_NONE
++    private var thermal =
++        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
++            power?.currentThermalStatus ?: PowerManager.THERMAL_STATUS_NONE
++        } else {
++            PowerManager.THERMAL_STATUS_NONE
++        }
+     private var batteryPercent: Int? = null
+     private var charging: Boolean? = null
+     private var last: Set<StreamDeviceWarning> = emptySet()
+     private var onChange: ((Set<StreamDeviceWarning>) -> Unit)? = null
+-    private val thermalListener = PowerManager.OnThermalStatusChangedListener { status ->
+-        thermal = status
+-        publish()
+-    }
++    private val thermalListener: Any? =
++        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
++            PowerManager.OnThermalStatusChangedListener { status ->
++                thermal = status
++                publish()
++            }
++        } else {
++            null
++        }
+     private val batteryReceiver = object : BroadcastReceiver() {
+         override fun onReceive(context: Context, intent: Intent) {
+             executor.execute {
+@@ -59,14 +70,22 @@ class StreamDeviceMonitor(context: Context, private val executor: Executor) {
+ 
+     fun start(onChange: (Set<StreamDeviceWarning>) -> Unit) {
+         this.onChange = onChange
+-        power?.addThermalStatusListener(executor, thermalListener)
++        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
++            val listener = thermalListener as? PowerManager.OnThermalStatusChangedListener
++            if (listener != null) power?.addThermalStatusListener(executor, listener)
++        }
+         app.registerReceiver(batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))?.let { read(it) }
+         executor.execute { publish(force = true) }
+     }
+ 
+     fun stop() {
+         onChange = null
+-        val _ = runCatching { power?.removeThermalStatusListener(thermalListener) }
++        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
++            val listener = thermalListener as? PowerManager.OnThermalStatusChangedListener
++            if (listener != null) {
++                val _ = runCatching { power?.removeThermalStatusListener(listener) }
++            }
++        }
+         val _ = runCatching { app.unregisterReceiver(batteryReceiver) }
+     }
+ 
+diff --git a/Android/system-hints-testing/build.gradle.kts b/Android/system-hints-testing/build.gradle.kts
+index 1e5bd09..f525fb4 100644
+--- a/Android/system-hints-testing/build.gradle.kts
++++ b/Android/system-hints-testing/build.gradle.kts
+@@ -13,7 +13,7 @@ version = "0.1.0-SNAPSHOT"
+ android {
+     namespace = "com.opencapture.opencine.systemhints"
+     defaultConfig {
+-        minSdk = 29
++        minSdk = 28
+         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+     }
+     compileOptions {
+diff --git a/Android/vulkan/build.gradle.kts b/Android/vulkan/build.gradle.kts
+index 560e24c..deee79b 100644
+--- a/Android/vulkan/build.gradle.kts
++++ b/Android/vulkan/build.gradle.kts
+@@ -15,7 +15,7 @@ android {
+     ndkVersion = "28.2.13676358"
+ 
+     defaultConfig {
+-        minSdk = 29
++        minSdk = 28
+         // ponytail: arm64-v8a is the only qualified ABI (plan 10.4); add others after a device run.
+         ndk { abiFilters += "arm64-v8a" }
+         externalNativeBuild {
+diff --git a/scripts/android-stage-swift-core.sh b/scripts/android-stage-swift-core.sh
+index c269c22..d9e7f01 100755
+--- a/scripts/android-stage-swift-core.sh
++++ b/scripts/android-stage-swift-core.sh
+@@ -9,7 +9,7 @@ set -euo pipefail
+ 
+ readonly SWIFT_VERSION="6.3.3"
+ readonly DEFAULT_SWIFT_SDK="swift-6.3.3-RELEASE_android"
+-readonly DEFAULT_TARGET="aarch64-unknown-linux-android29"
++readonly DEFAULT_TARGET="aarch64-unknown-linux-android28"
+ 
+ usage() {
+     cat <<'EOF'
+@@ -18,7 +18,7 @@ Usage: android-stage-swift-core.sh --product <Swift-product> --output <jniLibs-d
+ Environment overrides:
+   SWIFT_EXECUTABLE       Path to the matching Swift 6.3.3 binary.
+   SWIFT_ANDROID_SDK_ID   Installed Swift SDK ID (default: swift-6.3.3-RELEASE_android).
+-  SWIFT_ANDROID_TARGET   Swift target triple (default: aarch64-unknown-linux-android29).
++  SWIFT_ANDROID_TARGET   Swift target triple (default: aarch64-unknown-linux-android28).
+ 
+ The target is intentionally arm64-only: Android ABI name arm64-v8a.
+ Run this from the app root, the directory that contains Package.swift.
