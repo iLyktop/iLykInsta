@@ -1,0 +1,56 @@
+import OpenCineAppKitApple
+import OpenCineCameraControls
+import OpenCineMedia
+import CoreImage
+import OpenCineApple
+import Metal
+import OpenInstaViewCore
+import UIKit
+
+/// Compatibility names; picture and sample demand are owned by Media.
+typealias LiveImageEffects = OpenCineMedia.MonitorFrameEffects
+
+extension LiveImageEffects {
+    var colorMode: ColorMode {
+        get { transfer.colorMode }
+        set {
+            transfer = MonitorTransfer(newValue)
+            referenceClipByte = ScopeExposureCeiling.referenceClipByte(transfer: transfer)
+        }
+    }
+}
+
+/// Raw values are the persisted keys. `stops` is the scale now labeled Video;
+/// its key stays "CineStop" so saved settings keep the scale they chose.
+typealias FalseColorScaleKind = OpenCineMedia.MonitorFalseColorSelection
+
+enum LiveMonitorCompositor {
+    static var fusedPeakingAvailable: Bool { OpenCineApple.MonitorImageCompositor.fusedPeakingAvailable }
+    static var fusedPeakingNote: String { OpenCineApple.MonitorImageCompositor.fusedPeakingNote }
+    static func apply(to source: CIImage, effects: LiveImageEffects, display: CIImage? = nil, mapper: PocketFalseColorMap? = nil) -> CIImage {
+        OpenCineApple.MonitorImageCompositor.apply(to: source, effects: effects.nativeImageEffects(using: mapper), display: display)
+    }
+    static func applyProduct(to source: CIImage, effects: LiveImageEffects, display: CIImage? = nil, mapper: PocketFalseColorMap? = nil)
+        -> (image: CIImage, unmanagedBake: Bool) {
+        OpenCineApple.MonitorImageCompositor.applyProduct(to: source, effects: effects.nativeImageEffects(using: mapper), display: display)
+    }
+    static func assistOverlay(from source: CIImage, effects: LiveImageEffects, mapper: PocketFalseColorMap? = nil) -> CIImage {
+        OpenCineApple.MonitorImageCompositor.assistOverlay(from: source, effects: effects.nativeImageEffects(using: mapper))
+    }
+    static func place(_ overlay: CIImage, over base: CIImage) -> CIImage {
+        OpenCineApple.MonitorImageCompositor.place(overlay, over: base)
+    }
+}
+
+extension LiveImageEffects {
+    func nativeImageEffects(using mapper: PocketFalseColorMap?) -> OpenCineApple.MonitorImageEffects {
+        var result = nativeImagePlan
+        if falseColor, let maps = mapper?.overlayPairData(
+            scale: falseColorScale, mode: colorMode, rec709: falseColorRec709, clipByte: resolvedClipByte) {
+            result.falseColorMaps = OpenCineApple.MonitorOverlayMaps(
+                dimension: maps.dimension, paint: maps.paint, weight: maps.weight)
+        }
+        return result
+    }
+
+}

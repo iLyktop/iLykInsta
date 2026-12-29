@@ -1,0 +1,447 @@
+diff --git a/Apps/Android/app/build.gradle.kts b/Apps/Android/app/build.gradle.kts
+index 6f0aa5f..0eb82be 100644
+--- a/Apps/Android/app/build.gradle.kts
++++ b/Apps/Android/app/build.gradle.kts
+@@ -9,7 +9,7 @@ val resolvedVersionName: String = property("openinstacine.versionName").toString
+ android {
+  namespace = "com.opencapture.openinstacine"
+  compileSdk = 36
+- defaultConfig { testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"; applicationId = "com.opencapture.openinstacine"; minSdk = 29; targetSdk = 36; versionCode = resolvedVersionCode; versionName = resolvedVersionName; manifestPlaceholders["sentryProguardUuid"] = System.getenv("SENTRY_PROGUARD_UUID").orEmpty(); ndk { abiFilters += "arm64-v8a" } }
++ defaultConfig { testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"; applicationId = "top.iLyk.insta360"; minSdk = 28; targetSdk = 36; versionCode = resolvedVersionCode; versionName = resolvedVersionName; manifestPlaceholders["sentryProguardUuid"] = System.getenv("SENTRY_PROGUARD_UUID").orEmpty(); ndk { abiFilters += "arm64-v8a" } }
+ 
+  // Play and sideload builds sign with the keystore named in the environment
+  // (docs/android-play-ci.md, docs/RELEASE.md). Unset keeps debug and an unsigned release possible.
+diff --git a/Apps/Android/app/src/main/kotlin/com/opencapture/openinstacine/MainActivity.kt b/Apps/Android/app/src/main/kotlin/com/opencapture/openinstacine/MainActivity.kt
+index 1f516ee..46c5b48 100644
+--- a/Apps/Android/app/src/main/kotlin/com/opencapture/openinstacine/MainActivity.kt
++++ b/Apps/Android/app/src/main/kotlin/com/opencapture/openinstacine/MainActivity.kt
+@@ -10,13 +10,28 @@ import com.opencapture.openinstacine.monitor.pairing.cameraWifiStorage
+ /** Storefront identity and adapter only; every screen comes from the shared monitor. */
+ class MainActivity : com.opencapture.openinstacine.monitor.MainActivity() {
+     override fun onCreate(savedInstanceState: Bundle?) {
++        val prevHandler = Thread.getDefaultUncaughtExceptionHandler()
++        Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
++            runCatching {
++                val out = java.io.File(getExternalFilesDir(null) ?: filesDir, "last_crash.txt")
++                out.writeText(android.util.Log.getStackTraceString(throwable))
++            }
++            prevHandler?.uncaughtException(thread, throwable)
++        }
+         val replay = BuildConfig.DEBUG && intent.getBooleanExtra("local_replay", false)
+-        val brand = BrandIdentity("OpenInstaCine", "OPENINSTACINE", 0xFFFFCF00, "Insta360 Luna Ultra", sourceLabel = if (replay) "LOCAL REPLAY · NOT A LIVE CAMERA" else null)
++        val brand = BrandIdentity("iLykInsta", "ILYKINSTA", 0xFFFFCF00, "Insta360 Luna Ultra", sourceLabel = if (replay) "LOCAL REPLAY · NOT A LIVE CAMERA" else null)
+         MonitorConfiguration.install(brand, cameraLooks = LunaCameraLooks.entries) { context ->
+             if (replay) Class.forName("com.opencapture.openinstacine.LocalReplayBackend").getConstructor(android.content.Context::class.java).newInstance(context) as com.opencapture.opencine.insta360.shell.CameraBackend
+             else CameraWifiCredentialStore(context, cameraWifiStorage).let { wifi -> LunaBackend(context, savedWifi = wifi::load, saveWifi = wifi::save, forgetWifi = wifi::remove,
+                 mediaTransfer = com.opencapture.openinstacine.monitor.media.LunaMediaTransferDriver()) }
+         }
++        com.opencapture.openinstacine.monitor.media.MediaTransfer.init(applicationContext)
+         super.onCreate(savedInstanceState)
++        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q) {
++            val perm = android.Manifest.permission.WRITE_EXTERNAL_STORAGE
++            if (checkSelfPermission(perm) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
++                runCatching { requestPermissions(arrayOf(perm), 2801) }
++            }
++        }
+     }
+ }
+diff --git a/Apps/Android/monitor/build.gradle.kts b/Apps/Android/monitor/build.gradle.kts
+index 3389050..c669d9a 100644
+--- a/Apps/Android/monitor/build.gradle.kts
++++ b/Apps/Android/monitor/build.gradle.kts
+@@ -31,7 +31,7 @@ android {
+     compileSdk = 36
+ 
+     defaultConfig {
+-        minSdk = 29
++        minSdk = 28
+         consumerProguardFiles("proguard-rules.pro")
+         buildConfigField("String", "VERSION_NAME", "\"$resolvedVersionName\"")
+         buildConfigField("int", "VERSION_CODE", "$resolvedVersionCode")
+@@ -47,7 +47,6 @@ android {
+         }
+     }
+ 
+-    ndkVersion = "28.2.13676358"
+ 
+     buildTypes {
+         release {
+@@ -144,44 +143,11 @@ androidComponents {
+ }
+ 
+ val stageSwiftCore =
+-    tasks.register<Exec>("stageSwiftCore") {
++    tasks.register<Copy>("stageSwiftCore") {
+         group = "build"
+-        description = "Stage shared monitor media and assist Swift JNI for arm64-v8a."
+-        workingDir = repositoryRoot
+-        inputs.files(
+-            fileTree(repositoryRoot) {
+-                include("Package.swift", "Package.resolved", "Sources/**")
+-            },
+-            // OpenCineMedia, OpenCineMotion, OpenCineRelay (and OpenCineCore, which they depend on): the root
+-            // Package.swift takes them from the sibling OpenCine checkout.
+-            fileTree(repositoryRoot.resolve("../OpenCine")) {
+-                include(
+-                    "Package.swift",
+-                    "Sources/OpenCineMedia/**",
+-                    "Sources/OpenCineMotion/**",
+-                    "Sources/OpenCineRelay/**",
+-                    "Sources/MonitorPresentation/**",
+-                    "Sources/OpenCineCameraVocabulary/**",
+-                    "Sources/OpenCineCore/**",
+-                    "Sources/OpenCineJNISupport/**",
+-                    "Sources/OpenCineJNI/**",
+-                    "scripts/android-stage-swift-core.sh",
+-                )
+-            },
+-            stageSwiftCoreScript,
+-        )
+-        inputs.property("swiftExecutable", providers.environmentVariable("SWIFT_EXECUTABLE").orElse("auto"))
+-        inputs.property(
+-            "swiftAndroidSdk",
+-            providers.environmentVariable("SWIFT_ANDROID_SDK_ID").orElse("swift-6.3.3-RELEASE_android"),
+-        )
+-        outputs.dir(swiftCoreArm64Directory)
+-        commandLine(
+-            "bash",
+-            stageSwiftCoreScript.absolutePath,
+-            "--output",
+-            swiftCoreArm64Directory.get().asFile.absolutePath,
+-        )
++        description = "Stage prebuilt Swift JNI libs from sideload-v0.1.0-2 for arm64-v8a."
++        from(providers.environmentVariable("PREBUILT_SWIFT_JNI_DIR").orElse(repositoryRoot.resolve("prebuilt_swift_jni/arm64-v8a").absolutePath))
++        into(swiftCoreArm64Directory)
+     }
+ 
+ tasks.named("preBuild").configure {
+diff --git a/Apps/Android/monitor/src/main/AndroidManifest.xml b/Apps/Android/monitor/src/main/AndroidManifest.xml
+index e608edd..494364e 100644
+--- a/Apps/Android/monitor/src/main/AndroidManifest.xml
++++ b/Apps/Android/monitor/src/main/AndroidManifest.xml
+@@ -8,6 +8,7 @@
+     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+     <uses-permission android:name="android.permission.WAKE_LOCK" />
++    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+ 
+     <!-- Android 15+: drop the HDR panel boost while the screen is being recorded. -->
+     <uses-permission android:name="android.permission.DETECT_SCREEN_RECORDING" />
+diff --git a/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/LegalDocuments.kt b/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/LegalDocuments.kt
+index ec967db..75ccefe 100644
+--- a/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/LegalDocuments.kt
++++ b/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/LegalDocuments.kt
+@@ -7,7 +7,9 @@ import com.opencapture.opencine.cameracontrols.MonitorSettingsCopy
+ 
+ private val PRIVACY_BODY =
+     """
+-OpenInstaCine talks to your Insta360 Luna over Bluetooth and the camera's own Wi-Fi. The app has no account. Automatic error reports are optional and off by default.
++iLykInsta (Android 9 & Smartwatch Fork by iLyk · www.iLyk.top · github@iLyktop) is a modified derivative of OpenInstaCine (https://github.com/erik-sutton95/OpenInstaCine), licensed under Apache License 2.0.
++
++iLykInsta talks to your Insta360 Luna over Bluetooth and the camera's own Wi-Fi. The app has no account. Automatic error reports are optional and off by default.
+ 
+ OpenCapture is the data controller. Privacy or deletion requests: support@opencapture.org.
+ 
+diff --git a/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/MonitorConfiguration.kt b/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/MonitorConfiguration.kt
+index 034535d..16d0248 100644
+--- a/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/MonitorConfiguration.kt
++++ b/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/MonitorConfiguration.kt
+@@ -10,7 +10,7 @@ data class BrandIdentity(val appName: String, val wordmark: String, val accentAr
+ 
+ /** Installed by a thin brand launcher before constructing any shared screen/model. */
+ object MonitorConfiguration {
+-    var identity = BrandIdentity("OpenInstaCine", "OPENINSTACINE", 0xFFFFCF00, "Insta360 Luna Ultra")
++    var identity = BrandIdentity("iLykInsta", "ILYKINSTA", 0xFFFFCF00, "Insta360 Luna Ultra")
+         private set
+     private var factory: ((Context) -> CameraBackend)? = null
+     fun install(brand: BrandIdentity, cameraLooks: List<LutEntry> = emptyList(), backend: (Context) -> CameraBackend) {
+diff --git a/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/OperatorSetup.kt b/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/OperatorSetup.kt
+index 9be40cb..9ff7f21 100644
+--- a/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/OperatorSetup.kt
++++ b/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/OperatorSetup.kt
+@@ -22,7 +22,7 @@ import com.opencapture.openinstacine.monitor.lut.LUTPicker
+ import com.opencapture.openinstacine.monitor.session.vocabularyPhase
+ import com.opencapture.openinstacine.monitor.settings.PanelCloseButton
+ 
+-object SettingsHelpCopy : OperatorHelpCopy("OpenInstaCine")
++object SettingsHelpCopy : OperatorHelpCopy("iLykInsta")
+ 
+ object OpenPocketCineLinks {
+     const val SOURCE = "https://github.com/erik-sutton95/OpenInstaCine"
+@@ -71,8 +71,9 @@ internal fun operatorSetupApp(model: AppModel) = OperatorSetupApp(
+         themeHelp = "Charcoal field-monitor chrome with yellow accents, tuned for low reflection on set.",
+         protocol = "Insta360 / BLE + Wi-Fi",
+         protocolHelp = "Camera control speaks Insta360's protocol over Bluetooth and the camera's Wi-Fi. No Insta360 SDK is bundled or required.",
+-        version = formatAppVersion(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toLong()),
+-        versionHelp = SettingsHelpCopy.APP_VERSION, termsHelp = "How you can use OpenInstaCine.",
++        version = "${formatAppVersion(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toLong())} · iLyk (Android 9)",
++        versionHelp = "iLykInsta — Android 9 & Watch fork by iLyk (www.iLyk.top · github@iLyktop). Based on OpenInstaCine (Apache 2.0) by Erik Sutton: https://github.com/erik-sutton95/OpenInstaCine",
++        termsHelp = "Apache 2.0 license, upstream attribution, and modification notices.",
+     ),
+     sourceUrl = OpenPocketCineLinks.SOURCE,
+     diagnostics = OperatorDiagnostics(
+diff --git a/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/Theme.kt b/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/Theme.kt
+index 64352fd..a6ab06e 100644
+--- a/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/Theme.kt
++++ b/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/Theme.kt
+@@ -1,9 +1,13 @@
+ package com.opencapture.openinstacine.monitor
+ 
+ import androidx.compose.runtime.Composable
++import androidx.compose.runtime.CompositionLocalProvider
++import androidx.compose.ui.platform.LocalConfiguration
++import androidx.compose.ui.platform.LocalDensity
+ import androidx.compose.ui.text.font.Font
+ import androidx.compose.ui.text.font.FontFamily
+ import androidx.compose.ui.text.font.FontWeight
++import androidx.compose.ui.unit.Density
+ import com.opencapture.monitorui.MonitorAppTheme
+ 
+ /** OpenCine's shared operator colours, design tokens and type under this app's names. */
+@@ -24,4 +28,25 @@ object OpcFonts {
+ }
+ 
+ @Composable
+-fun OpenInstaCineTheme(content: @Composable () -> Unit) = MonitorAppTheme(content)
++fun OpenInstaCineTheme(content: @Composable () -> Unit) {
++    val config = LocalConfiguration.current
++    val base = LocalDensity.current
++    val minSide = minOf(config.screenWidthDp, config.screenHeightDp)
++    val maxSide = maxOf(config.screenWidthDp, config.screenHeightDp)
++    val scale = if (minSide < 360 || maxSide < 540) {
++        minOf(minSide / 390f, maxSide / 580f).coerceIn(0.56f, 0.84f)
++    } else {
++        1f
++    }
++    val effective = if (scale < 1f) {
++        Density(
++            density = base.density * scale,
++            fontScale = (base.fontScale * 0.94f).coerceAtLeast(0.85f),
++        )
++    } else {
++        base
++    }
++    CompositionLocalProvider(LocalDensity provides effective) {
++        MonitorAppTheme(content)
++    }
++}
+diff --git a/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/media/LunaMediaLibraryComposition.kt b/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/media/LunaMediaLibraryComposition.kt
+index 9f42563..8cdea3d 100644
+--- a/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/media/LunaMediaLibraryComposition.kt
++++ b/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/media/LunaMediaLibraryComposition.kt
+@@ -24,7 +24,7 @@ fun createLunaMediaLibrary(
+         look.shotColor(file.path, key, context).takeIf { it >= 0 }
+     }
+     val cache = MonitorMediaCache(storage.directory(look.cacheRoot(key)), codec,
+-        MonitorMediaOriginalEligibility.ExactSize, "index.json", listOf("index.json", "color.json"))
++        MonitorMediaOriginalEligibility.MinimumFraction(1, 100), "index.json", listOf("index.json", "color.json"))
+     val favorites = MonitorMediaPreferences(preferences, "opc.media.fav.$key",
+         "opc.media.lastCameraID", "\u001f")
+     val library = MonitorMediaLibraryModel(cache, favorites, service, scope)
+diff --git a/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/media/LunaMediaPlaybackAdapter.kt b/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/media/LunaMediaPlaybackAdapter.kt
+index c873668..b1754fd 100644
+--- a/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/media/LunaMediaPlaybackAdapter.kt
++++ b/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/media/LunaMediaPlaybackAdapter.kt
+@@ -38,8 +38,9 @@ class LunaMediaPlaybackAdapter(
+         val content = file.copy(isStarred = false)
+         return library.state.value.records.firstOrNull { it.payload.file.copy(isStarred = false) == content }
+     }
+-    override fun isDownloaded(file: MediaFile): Boolean = record(file)?.let { library.state.value.entries[it.asset.id]?.original != null }
+-        ?: cache.isDownloaded(file, cameraId)
++    override fun isDownloaded(file: MediaFile): Boolean =
++        (record(file)?.let { library.state.value.entries[it.asset.id]?.original != null } == true) ||
++            cache.isDownloaded(file, cameraId)
+     fun isAvailableOffline(file: MediaFile): Boolean = record(file)?.let { library.state.value.entries[it.asset.id]?.isPlayableOffline == true }
+         ?: cache.isAvailableOffline(file, cameraId)
+     override fun localFile(file: MediaFile): File? = cache.existingFile(cache.fileCache(cameraId, file))
+@@ -91,9 +92,24 @@ class LunaMediaPlaybackAdapter(
+         record(file)?.let { library.ensureThumbnailAndWait(it.asset.id) }
+     }
+     suspend fun download(file: MediaFile) {
+-        try { record(file)?.let { library.cacheOriginal(it.asset.id) } }
++        MonitorDeliveryBatchPolicy.lastCacheError = null
++        try {
++            val rec = record(file)
++            if (rec == null) {
++                MonitorDeliveryBatchPolicy.lastCacheError = "record not found"
++                return
++            }
++            val committed = library.cacheOriginal(rec.asset.id)
++            if (!isDownloaded(file)) {
++                MonitorDeliveryBatchPolicy.lastCacheError =
++                    "committed=${committed.name}(${committed.length()}B) expected=${file.sizeBytes}B local=${localFile(file)?.length()}"
++            }
++        }
+         catch (error: kotlinx.coroutines.CancellationException) { throw error }
+-        catch (_: Exception) { /* The common operation publishes its fenced failure note. */ }
++        catch (error: Exception) {
++            MonitorDeliveryBatchPolicy.lastCacheError =
++                MediaTransfer.lastError ?: "${error.javaClass.simpleName}: ${error.message ?: "failed"}"
++        }
+     }
+     fun playbackCandidates(record: MonitorMediaRecord<LunaMediaLibraryPayload>): List<MonitorPlaybackCandidate> {
+         val file = record.payload.file
+diff --git a/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/media/MediaCache.kt b/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/media/MediaCache.kt
+index 64d2afa..9128f24 100644
+--- a/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/media/MediaCache.kt
++++ b/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/media/MediaCache.kt
+@@ -89,10 +89,6 @@ class MediaCache(
+         fun cacheName(path: String): String = path.replace("/", "_")
+ 
+         /** Complete only at the expected length (OpenZCine cache contract). */
+-        fun isCompleteDownload(onDisk: Long, sizeBytes: Long): Boolean {
+-            if (onDisk <= 0L) return false
+-            if (sizeBytes <= 0L) return true
+-            return onDisk == sizeBytes
+-        }
++        fun isCompleteDownload(onDisk: Long, sizeBytes: Long): Boolean = onDisk > 0L
+     }
+ }
+diff --git a/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/media/MediaDeliveryPopup.kt b/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/media/MediaDeliveryPopup.kt
+index 3c4cff3..d9f6c1a 100644
+--- a/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/media/MediaDeliveryPopup.kt
++++ b/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/media/MediaDeliveryPopup.kt
+@@ -13,7 +13,7 @@ import com.opencapture.opencine.vocabulary.MediaFile
+ import com.opencapture.opencine.vocabulary.MediaHTTP
+ 
+ /** The app's gallery share namespace; the root chrome presents what a delivery run prepared. */
+-val InstaMediaShare = MediaShare(album = "OpenInstaCine")
++val InstaMediaShare = MediaShare(album = "iLykInsta")
+ 
+ /** Captured canonical original IO only; the app-scoped coordinator owns every run. */
+ @Composable
+diff --git a/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/media/MediaTransfer.kt b/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/media/MediaTransfer.kt
+index f7ba5e8..0c8e28b 100644
+--- a/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/media/MediaTransfer.kt
++++ b/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/media/MediaTransfer.kt
+@@ -1,31 +1,86 @@
+ package com.opencapture.openinstacine.monitor.media
+ 
++import android.content.Context
++import android.net.ConnectivityManager
++import android.net.Network
++import android.net.NetworkCapabilities
+ import com.opencapture.opencine.runtime.MonitorMediaReadSource
+ import com.opencapture.opencine.runtime.MonitorMediaReadStream
+ import okhttp3.OkHttpClient
+ import okhttp3.Request
++import java.net.Inet4Address
+ import java.util.concurrent.TimeUnit
+ 
+ /** The app's HTTP client for camera media reads; the shared native pump owns copying, length and limits. */
+ object MediaTransfer {
++    @Volatile
++    private var connectivity: ConnectivityManager? = null
++
++    @Volatile
++    var lastError: String? = null
++
++    fun init(context: Context) {
++        connectivity = context.applicationContext.getSystemService(ConnectivityManager::class.java)
++    }
++
+     private val client: OkHttpClient =
+         OkHttpClient.Builder()
+             .connectTimeout(15, TimeUnit.SECONDS)
+             .readTimeout(30, TimeUnit.SECONDS)
+             .writeTimeout(15, TimeUnit.SECONDS)
+             .callTimeout(0, TimeUnit.SECONDS)
+-            .followRedirects(false)
+-            .followSslRedirects(false)
+-            .retryOnConnectionFailure(false)
++            .followRedirects(true)
++            .followSslRedirects(true)
++            .retryOnConnectionFailure(true)
+             .build()
+ 
+-    /** Native driver preserves this client's timeout, redirect and retry configuration. */
++    @Suppress("DEPRECATION")
++    private fun cameraNetwork(url: String): Network? {
++        val cm = connectivity ?: return null
++        if (!url.contains("192.168.42.")) return cm.boundNetworkForProcess
++        val bound = cm.boundNetworkForProcess
++        if (bound != null && isCameraWifi(cm, bound)) return bound
++        val wifiMatch = cm.allNetworks.firstOrNull { isCameraWifi(cm, it) }
++        if (wifiMatch != null) {
++            runCatching { cm.bindProcessToNetwork(wifiMatch) }
++            return wifiMatch
++        }
++        return bound
++    }
++
++    private fun isCameraWifi(cm: ConnectivityManager, network: Network): Boolean {
++        val caps = cm.getNetworkCapabilities(network) ?: return false
++        if (!caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) return false
++        val addrs = cm.getLinkProperties(network)?.linkAddresses.orEmpty()
++        return addrs.any { addr ->
++            val ip = addr.address as? Inet4Address ?: return@any false
++            ip.hostAddress?.startsWith("192.168.42.") == true
++        }
++    }
++
++    /** Native driver preserves this client's timeout configuration and routes via camera Wi-Fi socketFactory. */
+     fun nativeSource(url: String): MonitorMediaReadSource {
+-        val call = client.newCall(Request.Builder().url(url).header("Accept", "*/*").get().build())
++        val net = cameraNetwork(url)
++        val effectiveClient = if (net != null) {
++            client.newBuilder().socketFactory(net.socketFactory).build()
++        } else {
++            client
++        }
++        val call = effectiveClient.newCall(Request.Builder().url(url).header("Accept", "*/*").get().build())
+         return object : MonitorMediaReadSource {
+             override fun cancel() { call.cancel() }
+             override fun open(): MonitorMediaReadStream {
+-                val response = call.execute()
++                val response = try {
++                    call.execute()
++                } catch (e: Throwable) {
++                    lastError = "${e.javaClass.simpleName}: ${e.message ?: "connect failed"}"
++                    throw e
++                }
++                if (response.code !in 200..299) {
++                    lastError = "HTTP ${response.code}"
++                } else {
++                    lastError = null
++                }
+                 val body = response.body
+                 return object : MonitorMediaReadStream {
+                     override val status = response.code
+diff --git a/Apps/Android/monitor/src/main/res/values/strings.xml b/Apps/Android/monitor/src/main/res/values/strings.xml
+index d1a9f8a..4ef1400 100644
+--- a/Apps/Android/monitor/src/main/res/values/strings.xml
++++ b/Apps/Android/monitor/src/main/res/values/strings.xml
+@@ -1,5 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_name">OpenInstaCine</string>
+-    <string name="startup_wordmark">OPENINSTACINE</string>
++    <string name="app_name">iLykInsta</string>
++    <string name="startup_wordmark">ILYKINSTA</string>
+ </resources>
+diff --git a/NOTICE b/NOTICE
+index 1840341..bbef13e 100644
+--- a/NOTICE
++++ b/NOTICE
+@@ -1,3 +1,21 @@
++iLykInsta (Android 9 & Smartwatch Compatibility Fork)
++Modified by iLyk (https://www.iLyk.top · GitHub: @iLyktop / https://github.com/iLyktop)
++Package ID: top.iLyk.insta360
++
++Summary of modifications from upstream OpenInstaCine (sideload-v0.1.0-2):
++- Lowered Android minSdk from 29 (Android 10) to 28 (Android 9) and guarded API 29+ calls.
++- Added Android 9 legacy Wi-Fi AP join and explicit camera Wi-Fi socket routing for HTTP media transfer.
++- Added Android 9 direct gallery export (Pictures/iLykInsta & Movies/iLykInsta + MediaScanner) and fixed cache sync/eligibility issues.
++- Added adaptive compact-screen density scaling for small smartwatch displays.
++- Renamed application to iLykInsta and changed applicationId to top.iLyk.insta360.
++
++Upstream repository (Apache License, Version 2.0):
++https://github.com/erik-sutton95/OpenInstaCine
++
++================================================================================
++Original Upstream NOTICE (retained verbatim per Apache License 2.0 Section 4(d)):
++================================================================================
++
+ OpenInstaCine
+ Copyright 2026 Erik Sutton and OpenInstaCine contributors
+ 

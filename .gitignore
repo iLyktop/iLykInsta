@@ -1,0 +1,44 @@
+# Hardware captures and private research inputs remain local.
+captures/
+.local/
+ios/OpenInstaCine/RecoveryBodies.json
+vendor/
+ref/
+*.pcap
+*.pcapng
+*.pklg
+*.btsnoop
+btsnoop_hci.log
+*.trace
+*.mobileconfig
+*.local.xcconfig
+*.local.properties
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.DS_Store
+.venv/
+__pycache__/
+*.pyc
+.build/
+DerivedData/
+
+# Native generated output and machine-local settings.
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+.gradle/
+.kotlin/
+.cxx/
+build/
+local.properties
+*.jks
+*.keystore
+.swiftpm/
+
+# Handbook (Astro) dependencies and output.
+handbook/node_modules/
+handbook/dist/
+handbook/.astro/

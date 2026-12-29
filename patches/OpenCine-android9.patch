@@ -1,0 +1,717 @@
+diff --git a/Android/app-ui-testing/build.gradle.kts b/Android/app-ui-testing/build.gradle.kts
+index 13322e4..c394d75 100644
+--- a/Android/app-ui-testing/build.gradle.kts
++++ b/Android/app-ui-testing/build.gradle.kts
+@@ -13,7 +13,7 @@ version = "0.1.0-SNAPSHOT"
+ android {
+     namespace = "com.opencapture.opencine.appuitesting"
+     compileSdk = libs.versions.androidCompileSdk.get().toInt()
+-    defaultConfig { minSdk = 29 }
++    defaultConfig { minSdk = 28 }
+     compileOptions {
+         sourceCompatibility = JavaVersion.VERSION_17
+         targetCompatibility = JavaVersion.VERSION_17
+diff --git a/Android/appkit-native/build.gradle.kts b/Android/appkit-native/build.gradle.kts
+index 5ce7b5a..8a383c0 100644
+--- a/Android/appkit-native/build.gradle.kts
++++ b/Android/appkit-native/build.gradle.kts
+@@ -11,7 +11,7 @@ android {
+     namespace = "com.opencapture.opencine.appkitnative"
+     compileSdk = libs.versions.androidCompileSdk.get().toInt()
+     defaultConfig {
+-        minSdk = 29
++        minSdk = 28
+         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+     }
+     buildFeatures { compose = true }
+diff --git a/Android/appkit-native/src/main/kotlin/com/opencapture/opencine/appkitnative/MonitorLiveFeedHost.kt b/Android/appkit-native/src/main/kotlin/com/opencapture/opencine/appkitnative/MonitorLiveFeedHost.kt
+index 05108b3..1d6cc7a 100644
+--- a/Android/appkit-native/src/main/kotlin/com/opencapture/opencine/appkitnative/MonitorLiveFeedHost.kt
++++ b/Android/appkit-native/src/main/kotlin/com/opencapture/opencine/appkitnative/MonitorLiveFeedHost.kt
+@@ -126,7 +126,7 @@ class MonitorLiveFeedIntegration(
+     internal var faceReadbackDelivery: (Bitmap, Int, () -> Unit) -> Unit = { _, _, deliver -> deliver() }
+ 
+     /** Vulkan when the device has it and it has not crashed this app version's imports. */
+-    fun usesVulkan(context: Context): Boolean = NativeVulkanFeedSession.isAvailable && !crashGuard.isTripped(context)
++    fun usesVulkan(context: Context): Boolean = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q && NativeVulkanFeedSession.isAvailable && !crashGuard.isTripped(context)
+ 
+     fun glesFeed(
+         context: Context,
+diff --git a/Android/appkit-sentry/build.gradle.kts b/Android/appkit-sentry/build.gradle.kts
+index a24be8b..f49435f 100644
+--- a/Android/appkit-sentry/build.gradle.kts
++++ b/Android/appkit-sentry/build.gradle.kts
+@@ -13,7 +13,7 @@ version = "0.1.0-SNAPSHOT"
+ android {
+     namespace = "com.opencapture.opencine.appkit.sentry"
+     compileSdk = libs.versions.androidCompileSdk.get().toInt()
+-    defaultConfig { minSdk = 29 }
++    defaultConfig { minSdk = 28 }
+     compileOptions {
+         sourceCompatibility = JavaVersion.VERSION_17
+         targetCompatibility = JavaVersion.VERSION_17
+diff --git a/Android/appkit/build.gradle.kts b/Android/appkit/build.gradle.kts
+index 1c21b5a..d8a5c04 100644
+--- a/Android/appkit/build.gradle.kts
++++ b/Android/appkit/build.gradle.kts
+@@ -13,7 +13,7 @@ version = "0.1.0-SNAPSHOT"
+ android {
+     namespace = "com.opencapture.opencine.appkit"
+     compileSdk = libs.versions.androidCompileSdk.get().toInt()
+-    defaultConfig { minSdk = 29 }
++    defaultConfig { minSdk = 28 }
+     buildFeatures { compose = true }
+     compileOptions {
+         sourceCompatibility = JavaVersion.VERSION_17
+diff --git a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MediaShare.kt b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MediaShare.kt
+index 6963138..9979489 100644
+--- a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MediaShare.kt
++++ b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MediaShare.kt
+@@ -72,6 +72,9 @@ public class MediaShare(
+ 
+     public fun insertIntoGallery(context: Context, file: File, mime: String): Uri? {
+         val isImage = MediaStoreInsertPolicy.isImage(mime)
++        if (Build.VERSION.SDK_INT < 29) {
++            saveLegacyExternalGallery(context, file, mime, isImage)?.let { return it }
++        }
+         val collection =
+             if (isImage) {
+                 if (Build.VERSION.SDK_INT >= 29) {
+@@ -107,7 +110,12 @@ public class MediaShare(
+         // A bad name/mime/volume must skip the share, never crash the sheet.
+         val uri =
+             runCatching { context.contentResolver.insert(collection, values) }.getOrNull()
+-                ?: return null
++                ?: run {
++                    if (Build.VERSION.SDK_INT < 29) {
++                        return saveLegacyExternalGallery(context, file, mime, isImage)
++                    }
++                    return null
++                }
+         val copied =
+             runCatching {
+                 context.contentResolver.openOutputStream(uri)?.use { out ->
+@@ -126,6 +134,19 @@ public class MediaShare(
+         return uri
+     }
+ 
++    @Suppress("DEPRECATION")
++    private fun saveLegacyExternalGallery(context: Context, file: File, mime: String, isImage: Boolean): Uri? =
++        runCatching {
++            val baseType = if (isImage) android.os.Environment.DIRECTORY_PICTURES else android.os.Environment.DIRECTORY_MOVIES
++            val dir = File(android.os.Environment.getExternalStoragePublicDirectory(baseType), insertPolicy.relativePath(mime).substringAfter("/", "OpenInstaCine"))
++            if (!dir.exists()) dir.mkdirs()
++            val safeName = insertPolicy.sanitizeDisplayName(file.name)
++            val target = File(dir, safeName)
++            file.inputStream().use { input -> target.outputStream().use { out -> input.copyTo(out, 64 * 1024) } }
++            android.media.MediaScannerConnection.scanFile(context, arrayOf(target.absolutePath), arrayOf(mime), null)
++            Uri.fromFile(target)
++        }.getOrNull()
++
+     private fun providerAuthority(context: Context): String = "${context.packageName}$authoritySuffix"
+ 
+     public companion object {
+diff --git a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorAppRoot.kt b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorAppRoot.kt
+index 7e7af1c..0055c8a 100644
+--- a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorAppRoot.kt
++++ b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorAppRoot.kt
+@@ -134,7 +134,9 @@ public class MonitorActivityLaunch {
+             navigationBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT),
+         )
+         val window = activity.window
+-        window.isNavigationBarContrastEnforced = false
++        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
++            window.isNavigationBarContrastEnforced = false
++        }
+         window.attributes.layoutInDisplayCutoutMode =
+             if (Build.VERSION.SDK_INT >= 35) WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+             else WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+diff --git a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorDeliveryBatchValues.kt b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorDeliveryBatchValues.kt
+index d1abfbf..724b289 100644
+--- a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorDeliveryBatchValues.kt
++++ b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorDeliveryBatchValues.kt
+@@ -91,7 +91,13 @@ public data class MonitorDeliveryBatchCounts(
+  * access is asked before any cache or export work, and the outcome counts every item.
+  */
+ public object MonitorDeliveryBatchPolicy {
+-    public fun cacheFailure(count: Int): String = "Couldn't cache $count clip(s) from the camera. Check the connection and try again."
++    @Volatile
++    public var lastCacheError: String? = null
++    public fun cacheFailure(count: Int): String {
++        val detail = lastCacheError?.takeIf { it.isNotBlank() }
++        return if (detail != null) "Couldn't cache $count clip(s) ($detail)."
++        else "Couldn't cache $count clip(s) from the camera. Check the connection and try again."
++    }
+     public const val EMPTY_SELECTION: String = "Select at least one clip."
+     public const val INTERNET_FAILURE: String =
+         "Couldn't reach the internet after leaving the camera's Wi-Fi. Check cellular or home Wi-Fi and try again."
+diff --git a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorMediaLibraryModel.kt b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorMediaLibraryModel.kt
+index 0b176cb..d50e13e 100644
+--- a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorMediaLibraryModel.kt
++++ b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorMediaLibraryModel.kt
+@@ -986,7 +986,7 @@ public class MonitorMediaLibraryModel<P>(
+             ?: throw MediaServiceException(MediaServiceFailure.UNAVAILABLE)
+         val address = record.address.representations[representation]
+             ?: throw MediaServiceException(MediaServiceFailure.UNAVAILABLE)
+-        if (id in transfers) throw MediaServiceException(MediaServiceFailure.UNAVAILABLE)
++        transfers[id]?.let { existing -> return existing.task.await() }
+         val operation = UUID.randomUUID(); val generation = lifetime
+         val writer = cache.directory.beginWrite(address)
+         val sink = object : MediaByteSink {
+@@ -1006,7 +1006,17 @@ public class MonitorMediaLibraryModel<P>(
+                 val receipt = source.transfer(representation, sink)
+                 currentCoroutineContext().ensureActive()
+                 if (!current(generation) || transfers[id]?.id != operation) throw MediaServiceException(MediaServiceFailure.RETIRED)
+-                val file = writer.commit(receipt); reloadEntries()
++                val file = writer.commit(receipt)
++                if (current(generation)) {
++                    val prev = state.value.entries[id]
++                    val updated = if (descriptor.role == MediaRepresentationRole.ORIGINAL) {
++                        MonitorMediaCacheEntry(original = file, proxy = prev?.proxy, thumbnail = prev?.thumbnail)
++                    } else {
++                        MonitorMediaCacheEntry(original = prev?.original, proxy = file, thumbnail = prev?.thumbnail)
++                    }
++                    mutate { it.copy(entries = it.entries + (id to updated), cacheRevision = it.cacheRevision + 1) }
++                }
++                reloadEntries()
+                 if (!current(generation) || transfers[id]?.id != operation || !isActive) throw MediaServiceException(MediaServiceFailure.RETIRED)
+                 if (id in state.value.progress) mutate { it.copy(progress = it.progress + (id to 1.0)) }
+                 sleep(450)
+diff --git a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/OperatorHaptics.kt b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/OperatorHaptics.kt
+index 5055a07..f32b096 100644
+--- a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/OperatorHaptics.kt
++++ b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/OperatorHaptics.kt
+@@ -109,8 +109,10 @@ private class ViewOperatorHaptics(
+                 .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 1f)
+                 .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 1f, 70)
+                 .compose()
+-        } else {
++        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+             VibrationEffect.createPredefined(VibrationEffect.EFFECT_HEAVY_CLICK)
++        } else {
++            VibrationEffect.createOneShot(25L, VibrationEffect.DEFAULT_AMPLITUDE)
+         }
+         vibrator.vibrate(effect)
+     }
+diff --git a/Android/camera-controls/build.gradle.kts b/Android/camera-controls/build.gradle.kts
+index a0152b6..03549b6 100644
+--- a/Android/camera-controls/build.gradle.kts
++++ b/Android/camera-controls/build.gradle.kts
+@@ -30,7 +30,7 @@ android {
+     namespace = "com.opencapture.opencine.cameracontrols"
+     compileSdk = libs.versions.androidCompileSdk.get().toInt()
+     defaultConfig {
+-        minSdk = 29
++        minSdk = 28
+         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+     }
+     buildFeatures { compose = true }
+diff --git a/Android/decoder/build.gradle.kts b/Android/decoder/build.gradle.kts
+index e300665..2c545c0 100644
+--- a/Android/decoder/build.gradle.kts
++++ b/Android/decoder/build.gradle.kts
+@@ -11,7 +11,7 @@ version = "0.1.0-SNAPSHOT"
+ android {
+     namespace = "com.opencapture.opencine.decoder"
+     compileSdk = libs.versions.androidCompileSdk.get().toInt()
+-    defaultConfig { minSdk = 29 }
++    defaultConfig { minSdk = 28 }
+     compileOptions {
+         sourceCompatibility = JavaVersion.VERSION_17
+         targetCompatibility = JavaVersion.VERSION_17
+diff --git a/Android/dji/build.gradle.kts b/Android/dji/build.gradle.kts
+index 4c66b38..3c00620 100644
+--- a/Android/dji/build.gradle.kts
++++ b/Android/dji/build.gradle.kts
+@@ -16,7 +16,7 @@ android {
+     namespace = "com.opencapture.opencine.dji"
+     compileSdk = libs.versions.androidCompileSdk.get().toInt()
+     defaultConfig {
+-        minSdk = 29
++        minSdk = 28
+         consumerProguardFiles("consumer-rules.pro")
+     }
+     compileOptions {
+diff --git a/Android/dji/src/main/kotlin/com/opencapture/opencine/dji/MultiviewNetwork.kt b/Android/dji/src/main/kotlin/com/opencapture/opencine/dji/MultiviewNetwork.kt
+index bb7324a..c7eacdc 100644
+--- a/Android/dji/src/main/kotlin/com/opencapture/opencine/dji/MultiviewNetwork.kt
++++ b/Android/dji/src/main/kotlin/com/opencapture/opencine/dji/MultiviewNetwork.kt
+@@ -7,7 +7,9 @@ import android.net.Network
+ import android.net.NetworkCapabilities
+ import android.net.NetworkRequest
+ import android.net.wifi.WifiManager
++import android.net.wifi.WifiConfiguration
+ import android.net.wifi.WifiNetworkSpecifier
++import android.os.Build
+ import android.os.Handler
+ import android.os.Looper
+ import com.opencapture.opencine.vocabulary.FoundCamera
+@@ -69,6 +71,33 @@ class SharedWiFi(context: Context) : CameraNetworkPath {
+         if (hotspot) return true
+         if (currentSsid() == ssid && address(false) != null) return true
+         release()
++        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
++            @Suppress("DEPRECATION")
++            val manager = wifi
++            if (manager != null) {
++                @Suppress("DEPRECATION")
++                val cfg = WifiConfiguration().apply {
++                    SSID = "\"$ssid\""
++                    if (password.isEmpty()) {
++                        allowedKeyManagement.set(WifiConfiguration.KeyMgmt.NONE)
++                    } else {
++                        preSharedKey = "\"$password\""
++                        allowedKeyManagement.set(WifiConfiguration.KeyMgmt.WPA_PSK)
++                    }
++                }
++                @Suppress("DEPRECATION")
++                val id = runCatching { manager.addNetwork(cfg) }.getOrDefault(-1)
++                if (id != -1) {
++                    @Suppress("DEPRECATION")
++                    runCatching { manager.disconnect(); manager.enableNetwork(id, true); manager.reconnect() }
++                }
++            }
++            repeat(60) {
++                if (address(false) != null) return true
++                delay(200)
++            }
++            return address(false) != null
++        }
+         val builder = WifiNetworkSpecifier.Builder().setSsid(ssid)
+         if (password.isNotEmpty()) builder.setWpa2Passphrase(password)
+         val request = NetworkRequest.Builder()
+diff --git a/Android/dji/src/main/kotlin/com/opencapture/opencine/dji/PocketCameraSession.kt b/Android/dji/src/main/kotlin/com/opencapture/opencine/dji/PocketCameraSession.kt
+index 3dea9fc..7bf0d6f 100644
+--- a/Android/dji/src/main/kotlin/com/opencapture/opencine/dji/PocketCameraSession.kt
++++ b/Android/dji/src/main/kotlin/com/opencapture/opencine/dji/PocketCameraSession.kt
+@@ -1816,7 +1816,7 @@ class PocketCameraSession(
+                         liveEstablished = decoder.lastPresentedAt != null,
+                         // Thermal and battery saver separate a throttled presenter from a stall
+                         // (S1 telemetry gap on presentStalled; iOS already sends both).
+-                        thermalState = FeedIncidentThermal.fromAndroidThermalStatus(power?.currentThermalStatus),
++                        thermalState = FeedIncidentThermal.fromAndroidThermalStatus(if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) power?.currentThermalStatus else null),
+                         lowPower = power?.isPowerSaveMode == true,
+                         sceneActive = !needsForegroundRecover,
+                         assistState = "off",
+diff --git a/Android/frameio/build.gradle.kts b/Android/frameio/build.gradle.kts
+index 9ee79ec..a281925 100644
+--- a/Android/frameio/build.gradle.kts
++++ b/Android/frameio/build.gradle.kts
+@@ -16,7 +16,7 @@ android {
+     namespace = "com.opencapture.opencine.frameio"
+     compileSdk = libs.versions.androidCompileSdk.get().toInt()
+     defaultConfig {
+-        minSdk = 29
++        minSdk = 28
+         consumerProguardFiles("consumer-rules.pro")
+     }
+     compileOptions {
+diff --git a/Android/insta360-luna/build.gradle.kts b/Android/insta360-luna/build.gradle.kts
+index 374dc32..32180cf 100644
+--- a/Android/insta360-luna/build.gradle.kts
++++ b/Android/insta360-luna/build.gradle.kts
+@@ -10,7 +10,7 @@ android {
+     namespace = "com.opencapture.opencine.insta360.luna"
+     // 37 like OpenCineUI: no AAR-metadata exemption needed.
+     compileSdk = libs.versions.androidCompileSdk.get().toInt()
+-    defaultConfig { minSdk = 29 }
++    defaultConfig { minSdk = 28 }
+     compileOptions {
+         sourceCompatibility = JavaVersion.VERSION_17
+         targetCompatibility = JavaVersion.VERSION_17
+diff --git a/Android/media3/build.gradle.kts b/Android/media3/build.gradle.kts
+index 35e38a3..2726c46 100644
+--- a/Android/media3/build.gradle.kts
++++ b/Android/media3/build.gradle.kts
+@@ -12,7 +12,7 @@ version = "0.1.0-SNAPSHOT"
+ android {
+     namespace = "com.opencapture.opencine.media3"
+     compileSdk = libs.versions.androidCompileSdk.get().toInt()
+-    defaultConfig { minSdk = 29 }
++    defaultConfig { minSdk = 28 }
+     compileOptions {
+         sourceCompatibility = JavaVersion.VERSION_17
+         targetCompatibility = JavaVersion.VERSION_17
+diff --git a/Android/monitor-ui/build.gradle.kts b/Android/monitor-ui/build.gradle.kts
+index 8ae18db..6b2d5fd 100644
+--- a/Android/monitor-ui/build.gradle.kts
++++ b/Android/monitor-ui/build.gradle.kts
+@@ -11,7 +11,7 @@ android {
+     namespace = "com.opencapture.monitorui"
+     compileSdk = libs.versions.androidCompileSdk.get().toInt()
+     defaultConfig {
+-        minSdk = 29
++        minSdk = 28
+         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+     }
+     buildFeatures { compose = true }
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorAssistPalette.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorAssistPalette.kt
+index 7ddc2aa..a37be3f 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorAssistPalette.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorAssistPalette.kt
+@@ -249,8 +249,8 @@ fun <T> MonitorAssistPalette(tools: List<T>, portrait: Boolean, locked: Boolean,
+                             val down = awaitFirstDown(requireUnconsumed = false)
+                             val nativeDown = currentEvent.motionEvent ?: return@awaitEachGesture
+                             val nativeId = nativeDown.getPointerId(nativeDown.actionIndex)
+-                            val start = Offset(nativeDown.getRawX(nativeDown.actionIndex),
+-                                nativeDown.getRawY(nativeDown.actionIndex))
++                            val start = Offset(safeRawX(nativeDown, nativeDown.actionIndex),
++                                safeRawY(nativeDown, nativeDown.actionIndex))
+                             val plateBottom = slotBottomScreen[0]
+                             val wasExpanded = expanded
+                             var armed = false
+@@ -268,7 +268,7 @@ fun <T> MonitorAssistPalette(tools: List<T>, portrait: Boolean, locked: Boolean,
+                                     if (motion.actionMasked == MotionEvent.ACTION_CANCEL || motion.pointerCount != 1) break
+                                     val index = motion.findPointerIndex(nativeId)
+                                     if (index < 0) break
+-                                    val screen = Offset(motion.getRawX(index), motion.getRawY(index))
++                                    val screen = Offset(safeRawX(motion, index), safeRawY(motion, index))
+                                     tracker.addPosition(change.uptimeMillis, screen)
+                                     if (!change.pressed) {
+                                         released = motion.actionMasked == MotionEvent.ACTION_UP
+@@ -414,3 +414,11 @@ fun <T> MonitorAssistPalette(tools: List<T>, portrait: Boolean, locked: Boolean,
+         }
+     }
+ }
++
++private fun safeRawX(event: MotionEvent, index: Int): Float =
++    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) event.getRawX(index)
++    else event.rawX + (event.getX(index) - event.getX(0))
++
++private fun safeRawY(event: MotionEvent, index: Int): Float =
++    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) event.getRawY(index)
++    else event.rawY + (event.getY(index) - event.getY(0))
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorPairCameraPage.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorPairCameraPage.kt
+index 4155ca7..8a3d4f1 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorPairCameraPage.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorPairCameraPage.kt
+@@ -139,7 +139,7 @@ fun MonitorPairCameraPage(
+     extra: @Composable ColumnScope.() -> Unit = {},
+ ) {
+     BoxWithConstraints(modifier.fillMaxSize().background(MonitorPalette.background).navigationBarsPadding()) {
+-        val portrait = maxHeight > maxWidth
++        val portrait = maxHeight >= maxWidth || maxWidth < 520.dp
+         val tablet = minOf(maxWidth, maxHeight) >= 600.dp
+         val railWidth = if (tablet) 268.dp else 210.dp
+         if (portrait) {
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorZoomDisc.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorZoomDisc.kt
+index c20951a..a11d4ce 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorZoomDisc.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorZoomDisc.kt
+@@ -85,17 +85,26 @@ private data class ZoomGestureGeometry(
+ @Suppress("DEPRECATION")
+ private fun physicalZoomInsets(view: android.view.View, observed: IntRect): IntRect {
+     val insets = view.rootWindowInsets ?: return observed
+-    val bars = if (android.os.Build.VERSION.SDK_INT >= 30) {
+-        insets.getInsetsIgnoringVisibility(android.view.WindowInsets.Type.systemBars() or
+-            android.view.WindowInsets.Type.displayCutout())
+-    } else android.graphics.Insets.of(insets.stableInsetLeft, insets.stableInsetTop,
+-        insets.stableInsetRight, insets.stableInsetBottom)
+     val cutout = insets.displayCutout
+-    val waterfall = if (android.os.Build.VERSION.SDK_INT >= 30) cutout?.waterfallInsets else null
+-    return IntRect(maxOf(bars.left, cutout?.safeInsetLeft ?: 0, waterfall?.left ?: 0),
+-        maxOf(bars.top, cutout?.safeInsetTop ?: 0, waterfall?.top ?: 0),
+-        maxOf(bars.right, cutout?.safeInsetRight ?: 0, waterfall?.right ?: 0),
+-        maxOf(bars.bottom, cutout?.safeInsetBottom ?: 0, waterfall?.bottom ?: 0))
++    if (android.os.Build.VERSION.SDK_INT >= 30) {
++        val bars = insets.getInsetsIgnoringVisibility(
++            android.view.WindowInsets.Type.systemBars() or
++                android.view.WindowInsets.Type.displayCutout(),
++        )
++        val waterfall = cutout?.waterfallInsets
++        return IntRect(
++            maxOf(bars.left, cutout?.safeInsetLeft ?: 0, waterfall?.left ?: 0),
++            maxOf(bars.top, cutout?.safeInsetTop ?: 0, waterfall?.top ?: 0),
++            maxOf(bars.right, cutout?.safeInsetRight ?: 0, waterfall?.right ?: 0),
++            maxOf(bars.bottom, cutout?.safeInsetBottom ?: 0, waterfall?.bottom ?: 0),
++        )
++    }
++    return IntRect(
++        maxOf(insets.stableInsetLeft, cutout?.safeInsetLeft ?: 0),
++        maxOf(insets.stableInsetTop, cutout?.safeInsetTop ?: 0),
++        maxOf(insets.stableInsetRight, cutout?.safeInsetRight ?: 0),
++        maxOf(insets.stableInsetBottom, cutout?.safeInsetBottom ?: 0),
++    )
+ }
+ 
+ /** Edge-mounted logarithmic scale. Camera limits, labels and writes belong to the adapter. */
+diff --git a/Android/native-runtime/build.gradle.kts b/Android/native-runtime/build.gradle.kts
+index 84b3559..81beaf9 100644
+--- a/Android/native-runtime/build.gradle.kts
++++ b/Android/native-runtime/build.gradle.kts
+@@ -10,7 +10,7 @@ version = "0.1.0-SNAPSHOT"
+ android {
+     namespace = "com.opencapture.opencine.runtime"
+     compileSdk = libs.versions.androidCompileSdk.get().toInt()
+-    defaultConfig { minSdk = 29 }
++    defaultConfig { minSdk = 28 }
+     compileOptions {
+         sourceCompatibility = JavaVersion.VERSION_17
+         targetCompatibility = JavaVersion.VERSION_17
+diff --git a/Android/native-runtime/src/main/kotlin/com/opencapture/opencine/runtime/NativeGlesFeedSession.kt b/Android/native-runtime/src/main/kotlin/com/opencapture/opencine/runtime/NativeGlesFeedSession.kt
+index b747e78..9f4c0dd 100644
+--- a/Android/native-runtime/src/main/kotlin/com/opencapture/opencine/runtime/NativeGlesFeedSession.kt
++++ b/Android/native-runtime/src/main/kotlin/com/opencapture/opencine/runtime/NativeGlesFeedSession.kt
+@@ -246,10 +246,12 @@ class NativeGlesFeedSession(
+             else { preview.cancel(it); false }
+         }
+         val thermal =
+-            runCatching {
+-                val pm = appContext.getSystemService(Context.POWER_SERVICE) as PowerManager
+-                ScopeSampler.thermalMultiplier(pm.currentThermalStatus)
+-            }.getOrDefault(1.0)
++            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
++                runCatching {
++                    val pm = appContext.getSystemService(Context.POWER_SERVICE) as PowerManager
++                    ScopeSampler.thermalMultiplier(pm.currentThermalStatus)
++                }.getOrDefault(1.0)
++            } else 1.0
+         val backdropTicket = if (sourceCurrent(sourceEpoch)) {
+             backdrop?.acquire(this, now)
+         } else null
+diff --git a/Android/native-runtime/src/main/kotlin/com/opencapture/opencine/runtime/NativeVulkanFeedSession.kt b/Android/native-runtime/src/main/kotlin/com/opencapture/opencine/runtime/NativeVulkanFeedSession.kt
+index 43fa31e..a4e7e04 100644
+--- a/Android/native-runtime/src/main/kotlin/com/opencapture/opencine/runtime/NativeVulkanFeedSession.kt
++++ b/Android/native-runtime/src/main/kotlin/com/opencapture/opencine/runtime/NativeVulkanFeedSession.kt
+@@ -459,9 +459,14 @@ class NativeVulkanFeedSession(
+         val h = sourceH.coerceAtLeast(2)
+         // PRIVATE without usage requests usage 0. Vulkan requires GPU_SAMPLED_IMAGE
+         // on an imported AHB; MediaTek gralloc SIGSEGVs without it (ANDROID-E).
+-        val next = ImageReader.newInstance(
+-            w, h, ImageFormat.PRIVATE, 5, HardwareBuffer.USAGE_GPU_SAMPLED_IMAGE,
+-        )
++        val next =
++            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
++                ImageReader.newInstance(
++                    w, h, ImageFormat.PRIVATE, 5, HardwareBuffer.USAGE_GPU_SAMPLED_IMAGE,
++                )
++            } else {
++                ImageReader.newInstance(w, h, ImageFormat.PRIVATE, 5)
++            }
+         reader = next
+         val readerTicket = readerLifetime.start()
+         readerGeneration = readerTicket
+@@ -539,11 +544,13 @@ class NativeVulkanFeedSession(
+         val takeTap =
+             if (wantSample && now - lastSampleNs >= ScopeSampler.BASE_MIN_INTERVAL_NS) {
+                 val thermal =
+-                    runCatching {
+-                        val pm =
+-                            appContext.getSystemService(Context.POWER_SERVICE) as PowerManager
+-                        ScopeSampler.thermalMultiplier(pm.currentThermalStatus)
+-                    }.getOrDefault(1.0)
++                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
++                        runCatching {
++                            val pm =
++                                appContext.getSystemService(Context.POWER_SERVICE) as PowerManager
++                            ScopeSampler.thermalMultiplier(pm.currentThermalStatus)
++                        }.getOrDefault(1.0)
++                    } else 1.0
+                 val intervalNs = policy.tapIntervalNs(thermal, backdrop?.hasDemand(this) == true)
+                 scopeIntervalNs = policy.minIntervalNs(thermal)
+                 if (now - lastSampleNs >= intervalNs && sampleBusy.compareAndSet(false, true)) {
+diff --git a/Android/nikon-wire/build.gradle.kts b/Android/nikon-wire/build.gradle.kts
+index eeafe4c..5614403 100644
+--- a/Android/nikon-wire/build.gradle.kts
++++ b/Android/nikon-wire/build.gradle.kts
+@@ -9,7 +9,7 @@ version = "0.1.0-SNAPSHOT"
+ android {
+     namespace = "com.opencapture.opencine.nikonwire"
+     compileSdk = libs.versions.androidCompileSdk.get().toInt()
+-    defaultConfig { minSdk = 29 }
++    defaultConfig { minSdk = 28 }
+     compileOptions {
+         sourceCompatibility = JavaVersion.VERSION_17
+         targetCompatibility = JavaVersion.VERSION_17
+diff --git a/Android/nikon/build.gradle.kts b/Android/nikon/build.gradle.kts
+index dfcc441..22b9960 100644
+--- a/Android/nikon/build.gradle.kts
++++ b/Android/nikon/build.gradle.kts
+@@ -16,7 +16,7 @@ android {
+     namespace = "com.opencapture.opencine.nikon"
+     compileSdk = libs.versions.androidCompileSdk.get().toInt()
+     defaultConfig {
+-        minSdk = 29
++        minSdk = 28
+         consumerProguardFiles("consumer-rules.pro")
+     }
+     compileOptions {
+diff --git a/Android/platform/build.gradle.kts b/Android/platform/build.gradle.kts
+index d14e9b2..3af54df 100644
+--- a/Android/platform/build.gradle.kts
++++ b/Android/platform/build.gradle.kts
+@@ -10,7 +10,7 @@ version = "0.1.0-SNAPSHOT"
+ android {
+     namespace = "com.opencapture.opencine.platform"
+     compileSdk = libs.versions.androidCompileSdk.get().toInt()
+-    defaultConfig { minSdk = 29 }
++    defaultConfig { minSdk = 28 }
+     compileOptions {
+         sourceCompatibility = JavaVersion.VERSION_17
+         targetCompatibility = JavaVersion.VERSION_17
+diff --git a/Android/platform/src/main/kotlin/com/opencapture/opencine/platform/CameraApJoiner.kt b/Android/platform/src/main/kotlin/com/opencapture/opencine/platform/CameraApJoiner.kt
+index 047e574..1f2e93f 100644
+--- a/Android/platform/src/main/kotlin/com/opencapture/opencine/platform/CameraApJoiner.kt
++++ b/Android/platform/src/main/kotlin/com/opencapture/opencine/platform/CameraApJoiner.kt
+@@ -10,7 +10,9 @@ import android.net.Network
+ import android.net.NetworkCapabilities
+ import android.net.NetworkRequest
+ import android.net.wifi.WifiManager
++import android.net.wifi.WifiConfiguration
+ import android.net.wifi.WifiNetworkSpecifier
++import android.os.Build
+ import android.os.Handler
+ import android.os.Looper
+ import android.os.PatternMatcher
+@@ -270,6 +272,55 @@ class CameraApJoiner(context: Context, private val policy: CameraApJoinPolicy =
+         waiters.forEach { it.continuation.resumeValue(false) }
+     }
+ 
++    @Suppress("DEPRECATION")
++    private suspend fun joinLegacyWifi(
++        attempt: CallbackOperationOwner.Token<ConnectivityManager.NetworkCallback>,
++        ssid: String,
++        passphrase: String?,
++        timeoutMillis: Int,
++        hidden: Boolean,
++    ): Boolean {
++        if (adoptJoinedNetwork()) return true
++        val manager = wifi ?: return false
++        val quotedSsid = "\"$ssid\""
++        val config = WifiConfiguration().apply {
++            SSID = quotedSsid
++            hiddenSSID = hidden
++            if (passphrase.isNullOrEmpty()) {
++                allowedKeyManagement.set(WifiConfiguration.KeyMgmt.NONE)
++            } else {
++                preSharedKey = "\"$passphrase\""
++                allowedKeyManagement.set(WifiConfiguration.KeyMgmt.WPA_PSK)
++            }
++        }
++        val netId = runCatching {
++            val existing = manager.configuredNetworks?.firstOrNull { it.SSID == quotedSsid }?.networkId
++            if (existing != null && existing != -1) {
++                config.networkId = existing
++                val updated = manager.updateNetwork(config)
++                if (updated != -1) updated else existing
++            } else {
++                manager.addNetwork(config)
++            }
++        }.getOrDefault(-1)
++        if (netId != -1) {
++            policy.log("info", "wifi", "wifi(api28): connecting legacy network $ssid netId=$netId")
++            runCatching {
++                manager.disconnect()
++                manager.enableNetwork(netId, true)
++                manager.reconnect()
++            }
++        } else {
++            policy.log("warning", "wifi", "wifi(api28): addNetwork failed for $ssid, waiting for manual join")
++        }
++        val deadline = System.currentTimeMillis() + timeoutMillis.coerceAtLeast(5_000)
++        while (System.currentTimeMillis() < deadline) {
++            if (adoptJoinedNetwork()) return true
++            delay(400L)
++        }
++        return adoptJoinedNetwork()
++    }
++
+     private suspend fun requestSpecifierNetwork(
+         attempt: CallbackOperationOwner.Token<ConnectivityManager.NetworkCallback>,
+         ssid: String,
+@@ -279,6 +330,9 @@ class CameraApJoiner(context: Context, private val policy: CameraApJoinPolicy =
+         hidden: Boolean,
+         matchPrefix: Boolean,
+     ): Boolean {
++        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
++            return joinLegacyWifi(attempt, ssid, passphrase, timeoutMillis, hidden)
++        }
+         val specifier =
+             WifiNetworkSpecifier.Builder()
+                 .apply {
+diff --git a/Android/platform/src/main/kotlin/com/opencapture/opencine/platform/WifiLowLatencyLock.kt b/Android/platform/src/main/kotlin/com/opencapture/opencine/platform/WifiLowLatencyLock.kt
+index 3d3c08c..98ec4da 100644
+--- a/Android/platform/src/main/kotlin/com/opencapture/opencine/platform/WifiLowLatencyLock.kt
++++ b/Android/platform/src/main/kotlin/com/opencapture/opencine/platform/WifiLowLatencyLock.kt
+@@ -25,8 +25,15 @@ class WifiLowLatencyLock(context: Context) {
+         val manager = wifi ?: return
+         val held =
+             runCatching {
++                    @Suppress("DEPRECATION")
++                    val mode =
++                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
++                            WifiManager.WIFI_MODE_FULL_LOW_LATENCY
++                        } else {
++                            WifiManager.WIFI_MODE_FULL_HIGH_PERF
++                        }
+                     manager
+-                        .createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, TAG)
++                        .createWifiLock(mode, TAG)
+                         .apply {
+                             setReferenceCounted(false)
+                             acquire()
+diff --git a/Android/relay-runtime/build.gradle.kts b/Android/relay-runtime/build.gradle.kts
+index 4423717..e047a4e 100644
+--- a/Android/relay-runtime/build.gradle.kts
++++ b/Android/relay-runtime/build.gradle.kts
+@@ -10,7 +10,7 @@ android {
+     namespace = "com.opencapture.opencine.relayruntime"
+     compileSdk = libs.versions.androidCompileSdk.get().toInt()
+     defaultConfig {
+-        minSdk = 29
++        minSdk = 28
+         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+     }
+     compileOptions {
+diff --git a/Android/system-hints-testing/build.gradle.kts b/Android/system-hints-testing/build.gradle.kts
+index f6b5685..b01c410 100644
+--- a/Android/system-hints-testing/build.gradle.kts
++++ b/Android/system-hints-testing/build.gradle.kts
+@@ -14,7 +14,7 @@ android {
+     namespace = "com.opencapture.opencine.systemhints"
+     compileSdk = libs.versions.androidCompileSdk.get().toInt()
+     defaultConfig {
+-        minSdk = 29
++        minSdk = 28
+         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+     }
+     compileOptions {
+diff --git a/Android/vulkan/build.gradle.kts b/Android/vulkan/build.gradle.kts
+index 0bf9c0d..a357aa7 100644
+--- a/Android/vulkan/build.gradle.kts
++++ b/Android/vulkan/build.gradle.kts
+@@ -1,8 +1,3 @@
+-// Native Vulkan live-feed renderer (`libopc_vulkan.so`), moved unchanged from the Pocket app:
+-// imported decoder AHardwareBuffer, GPU grade, scopes, grab-pass glass, swapchain present.
+-// The Kotlin facade keeps its original class name, com.opencapture.openpocketcine.feed.OpcVulkan,
+-// because the 21 exported JNI symbols (Java_com_opencapture_openpocketcine_feed_OpcVulkan_*) are
+-// derived from it. The session that drives it (MediaCodec, ImageReader, scopes) stays in the app.
+ plugins {
+     alias(libs.plugins.android.library)
+ }
+@@ -12,23 +7,11 @@ version = "0.1.0-SNAPSHOT"
+ 
+ android {
+     namespace = "com.opencapture.opencine.vulkan"
+-    compileSdk = libs.versions.androidCompileSdk.get().toInt()
+-    ndkVersion = "28.2.13676358"
++    compileSdk = 36
+ 
+     defaultConfig {
+-        minSdk = 29
+-        // ponytail: arm64-v8a is the only qualified ABI (plan 10.4); add others after a device run.
++        minSdk = 28
+         ndk { abiFilters += "arm64-v8a" }
+-        externalNativeBuild {
+-            cmake { arguments += "-DANDROID_STL=c++_static" }
+-        }
+-    }
+-
+-    externalNativeBuild {
+-        cmake {
+-            path = file("src/main/cpp/CMakeLists.txt")
+-            version = "3.22.1"
+-        }
+     }
+ 
+     compileOptions {
