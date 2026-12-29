@@ -371,6 +371,63 @@ index a0152b6..03549b6 100644
          testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
      }
      buildFeatures { compose = true }
+diff --git a/Android/camera-controls/src/main/kotlin/com/opencapture/opencine/cameracontrols/MonitorOperatorPhotoScreen.kt b/Android/camera-controls/src/main/kotlin/com/opencapture/opencine/cameracontrols/MonitorOperatorPhotoScreen.kt
+index 91fd04b..427542f 100644
+--- a/Android/camera-controls/src/main/kotlin/com/opencapture/opencine/cameracontrols/MonitorOperatorPhotoScreen.kt
++++ b/Android/camera-controls/src/main/kotlin/com/opencapture/opencine/cameracontrols/MonitorOperatorPhotoScreen.kt
+@@ -9,7 +9,7 @@ import androidx.compose.foundation.verticalScroll
+ import androidx.compose.foundation.layout.*
+ import androidx.compose.material3.AlertDialog
+ import androidx.compose.material3.CircularProgressIndicator
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.material3.TextButton
+ import androidx.compose.runtime.*
+ import androidx.compose.ui.Alignment
+@@ -73,10 +73,11 @@ public fun <P> MonitorOperatorPhotoScreen(library: MonitorMediaLibraryModel<P>,
+     val backdrop = rememberMonitorPhotoBackdrop(state.picture, state.presentation)
+     val favorite = libraryState.records.firstOrNull { it.asset.id == record.asset.id }?.favorite ?: record.favorite
+     val haptics = LocalOperatorHaptics.current
++    var showLongPressActions by remember(record.asset.id) { mutableStateOf(false) }
+     DisposableEffect(model) { model.activate(); model.load(loaders, policy); onDispose { model.retire() } }
+     LaunchedEffect(libraryState.lifetimeToken) { if (!library.isCurrent(admission)) model.sourceChanged() }
+     LaunchedEffect(model, rating) { model.readRating(rating) }
+-    BackHandler(enabled = !coverPresented && !state.closing) { if (!model.back()) model.close(close) }
++    BackHandler(enabled = !coverPresented && !state.closing) { if (showLongPressActions) showLongPressActions = false else if (!model.back()) model.close(close) }
+     if (libraryState.lifetimeToken != model.admission.lifetime || !model.isCurrent) {
+         MonitorOperatorMediaUnavailable(closeEnabled = !state.closing) { model.close(close) }
+         return
+@@ -99,8 +100,9 @@ public fun <P> MonitorOperatorPhotoScreen(library: MonitorMediaLibraryModel<P>,
+                     MonitorInteractivePicture(state.presentation, fitted.width, fitted.height,
+                         modifier = Modifier.offset { IntOffset(fitted.x.roundToInt(), fitted.y.roundToInt()) }
+                             .size(with(density) { fitted.width.toDp() }, with(density) { fitted.height.toDp() }),
+-                        enabled = model.isCurrent && !coverPresented && !state.optionsPresented && state.deleteRequestID == null,
+-                        onTransform = { transform = it }) {
++                        enabled = model.isCurrent && !coverPresented && !state.optionsPresented && state.deleteRequestID == null && !showLongPressActions,
++                        onTransform = { transform = it },
++                        onLongPress = { haptics.selection(); showLongPressActions = true }) {
+                             Image(image.asImageBitmap(), displayRecord.asset.filename, contentScale = ContentScale.FillBounds,
+                                 modifier = Modifier.fillMaxSize())
+                         }
+@@ -171,6 +173,18 @@ public fun <P> MonitorOperatorPhotoScreen(library: MonitorMediaLibraryModel<P>,
+                     photoOptions(assist, { model.options(false) }, with(density) { popupWindow.height.toDp().value * 0.8f })
+                 }
+             }
++            if (showLongPressActions) {
++                MonitorMediaLongPressPopup(
++                    title = displayRecord.asset.filename,
++                    onSave = if (share != null && model.canShare(sharing)) {
++                        { showLongPressActions = false; model.share(share, sharing) }
++                    } else null,
++                    onDelete = if (model.canDelete(operations)) {
++                        { showLongPressActions = false; model.requestDelete(operations) }
++                    } else null,
++                    onDismiss = { showLongPressActions = false },
++                )
++            }
+             val deleteID = state.deleteRequestID
+             if (deleteID != null) MonitorConfirmPopup(title = state.deletionMessage ?: "Delete this photo from the camera?", confirmTitle = "Delete",
+                 onClickFeedback = haptics::selection, onDismiss = { model.cancelDelete(deleteID) },
 diff --git a/Android/decoder/build.gradle.kts b/Android/decoder/build.gradle.kts
 index e300665..2c545c0 100644
 --- a/Android/decoder/build.gradle.kts
@@ -797,6 +854,28 @@ index 4884d7d..9697c6e 100644
  import androidx.compose.runtime.Composable
  import androidx.compose.runtime.staticCompositionLocalOf
  import androidx.compose.runtime.LaunchedEffect
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorInteractivePicture.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorInteractivePicture.kt
+index 9f25ac5..c58becb 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorInteractivePicture.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorInteractivePicture.kt
+@@ -19,7 +19,7 @@ import androidx.compose.ui.input.pointer.pointerInput
+ @Composable
+ fun MonitorInteractivePicture(source: Any, width: Float, height: Float, modifier: Modifier = Modifier,
+     maximumZoom: Float = MonitorPlaybackZoom.MAX_SCALE, enabled: Boolean = true,
+-    onTransform: (MonitorPlaybackZoom) -> Unit = {}, picture: @Composable BoxScope.() -> Unit,
++    onTransform: (MonitorPlaybackZoom) -> Unit = {}, onLongPress: (() -> Unit)? = null, picture: @Composable BoxScope.() -> Unit,
+ ) {
+     var zoom by remember(source) { mutableStateOf(MonitorPlaybackZoom(maximumScale = maximumZoom)) }
+     LaunchedEffect(source, width, height, enabled) { zoom = zoom.endGesture(width, height) }
+@@ -33,7 +33,7 @@ fun MonitorInteractivePicture(source: Any, width: Float, height: Float, modifier
+                 val anchor = monitorPlaybackUnitPoint(centroid, width, height)
+                 zoom = zoom.pinchChanged(magnification, anchor.first, anchor.second, width, height)
+             }, onPinchEnd = { zoom = zoom.endPinch(width, height) },
+-            onPan = { zoom = zoom.panChanged(it.x, it.y) }, onPanEnd = { zoom = zoom.endPan(width, height) })
++            onPan = { zoom = zoom.panChanged(it.x, it.y) }, onPanEnd = { zoom = zoom.endPan(width, height) }, onLongPress = onLongPress)
+     }) {
+         Box(Modifier.fillMaxSize().graphicsLayer {
+             scaleX = zoom.scale; scaleY = zoom.scale; translationX = zoom.offsetX; translationY = zoom.offsetY
 diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorLabelWheel.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorLabelWheel.kt
 index 34e5967..29d4b55 100644
 --- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorLabelWheel.kt
@@ -862,6 +941,129 @@ index 74a95d5..21769ca 100644
  import androidx.compose.runtime.Composable
  import androidx.compose.runtime.Immutable
  import androidx.compose.runtime.getValue
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorMediaLongPressPopup.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorMediaLongPressPopup.kt
+new file mode 100644
+index 0000000..f1627c2
+--- /dev/null
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorMediaLongPressPopup.kt
+@@ -0,0 +1,117 @@
++package com.opencapture.monitorui
++
++import androidx.compose.foundation.background
++import androidx.compose.foundation.border
++import androidx.compose.foundation.clickable
++import androidx.compose.foundation.layout.Arrangement
++import androidx.compose.foundation.layout.Box
++import androidx.compose.foundation.layout.Column
++import androidx.compose.foundation.layout.fillMaxWidth
++import androidx.compose.foundation.layout.padding
++import androidx.compose.foundation.layout.widthIn
++import androidx.compose.foundation.shape.RoundedCornerShape
++import androidx.compose.runtime.Composable
++import androidx.compose.ui.Alignment
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.draw.clip
++import androidx.compose.ui.graphics.Color
++import androidx.compose.ui.text.font.FontWeight
++import androidx.compose.ui.text.style.TextAlign
++import androidx.compose.ui.text.style.TextOverflow
++import androidx.compose.ui.unit.dp
++import androidx.compose.ui.window.Popup
++import androidx.compose.ui.window.PopupProperties
++import com.opencapture.monitorui.i18n.Text
++
++/** Centered smartwatch-friendly long-press menu for saving/exporting or deleting media. */
++@Composable
++public fun MonitorMediaLongPressPopup(
++    title: String,
++    onSave: (() -> Unit)?,
++    onDelete: (() -> Unit)?,
++    onDismiss: () -> Unit,
++) {
++    val cardShape = RoundedCornerShape(16.dp)
++    val btnShape = RoundedCornerShape(12.dp)
++    Popup(
++        alignment = Alignment.Center,
++        onDismissRequest = onDismiss,
++        properties = PopupProperties(focusable = true),
++    ) {
++        Column(
++            modifier = Modifier
++                .widthIn(min = 180.dp, max = 260.dp)
++                .clip(cardShape)
++                .background(Color(0xF01C1C1E))
++                .border(1.dp, Color.White.copy(alpha = 0.14f), cardShape)
++                .padding(14.dp),
++            verticalArrangement = Arrangement.spacedBy(10.dp),
++            horizontalAlignment = Alignment.CenterHorizontally,
++        ) {
++            if (title.isNotBlank()) {
++                Text(
++                    text = title,
++                    color = MonitorPalette.muted,
++                    style = MonitorTypography.text(12f, FontWeight.Medium),
++                    maxLines = 1,
++                    overflow = TextOverflow.Ellipsis,
++                    textAlign = TextAlign.Center,
++                    modifier = Modifier.fillMaxWidth().padding(bottom = 2.dp),
++                )
++            }
++            if (onSave != null) {
++                Box(
++                    modifier = Modifier
++                        .fillMaxWidth()
++                        .clip(btnShape)
++                        .background(MonitorPalette.accent)
++                        .clickable(onClick = onSave)
++                        .padding(vertical = 12.dp, horizontal = 12.dp),
++                    contentAlignment = Alignment.Center,
++                ) {
++                    Text(
++                        text = "Save / Export",
++                        color = Color.Black,
++                        style = MonitorTypography.text(14f, FontWeight.SemiBold),
++                        maxLines = 1,
++                    )
++                }
++            }
++            if (onDelete != null) {
++                Box(
++                    modifier = Modifier
++                        .fillMaxWidth()
++                        .clip(btnShape)
++                        .background(Color(0x33FF5A54))
++                        .border(1.dp, Color(0x88FF5A54), btnShape)
++                        .clickable(onClick = onDelete)
++                        .padding(vertical = 12.dp, horizontal = 12.dp),
++                    contentAlignment = Alignment.Center,
++                ) {
++                    Text(
++                        text = "Delete from camera",
++                        color = Color(0xFFFF6B66),
++                        style = MonitorTypography.text(14f, FontWeight.SemiBold),
++                        maxLines = 1,
++                    )
++                }
++            }
++            Box(
++                modifier = Modifier
++                    .fillMaxWidth()
++                    .clip(btnShape)
++                    .background(Color.White.copy(alpha = 0.08f))
++                    .clickable(onClick = onDismiss)
++                    .padding(vertical = 10.dp, horizontal = 12.dp),
++                contentAlignment = Alignment.Center,
++            ) {
++                Text(
++                    text = "Cancel",
++                    color = MonitorPalette.text,
++                    style = MonitorTypography.text(13f, FontWeight.Medium),
++                    maxLines = 1,
++                )
++            }
++        }
++    }
++}
 diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorMediaNavigation.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorMediaNavigation.kt
 index 0ac3d2d..8707914 100644
 --- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorMediaNavigation.kt
@@ -936,6 +1138,72 @@ index 3fafd6c..0aa0944 100644
  import androidx.compose.runtime.Composable
  import androidx.compose.runtime.DisposableEffect
  import androidx.compose.runtime.compositionLocalOf
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorPlaybackGestures.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorPlaybackGestures.kt
+index 89302cb..a0fbf80 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorPlaybackGestures.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorPlaybackGestures.kt
+@@ -52,12 +52,14 @@ public suspend fun PointerInputScope.detectMonitorPlaybackVideoGestures(
+     onPinchEnd: () -> Unit,
+     onPan: (translation: Offset) -> Unit,
+     onPanEnd: () -> Unit,
++    onLongPress: (() -> Unit)? = null,
+ ) {
+     awaitEachGesture {
+         val down = awaitFirstDown(requireUnconsumed = false)
+         val start = down.position
+         var total = Offset.Zero
+         var armedScrub = false
++        var longPressed = false
+         var scrubbing = false
+         var pinching = false
+         var panning = false
+@@ -87,8 +89,14 @@ public suspend fun PointerInputScope.detectMonitorPlaybackVideoGestures(
+                 val remaining = (holdDeadline - SystemClock.uptimeMillis()).coerceAtLeast(1L)
+                 val event = withTimeoutOrNull(remaining) { awaitPointerEvent() }
+                 if (event == null) {
+-                    if (config.enableScrub && !twoFingerSeen && !isZoomed()) {
+-                        armedScrub = true
++                    if (!twoFingerSeen && !isZoomed()) {
++                        if (config.enableScrub) {
++                            armedScrub = true
++                        } else if (onLongPress != null) {
++                            longPressed = true
++                            suppressTap = true
++                            onLongPress()
++                        }
+                     }
+                     break
+                 }
+@@ -131,10 +139,28 @@ public suspend fun PointerInputScope.detectMonitorPlaybackVideoGestures(
+             }
+ 
+             while (true) {
+-                val event = awaitPointerEvent()
++                val event = if (armedScrub && !scrubbing && !longPressed && onLongPress != null) {
++                    withTimeoutOrNull(250L) { awaitPointerEvent() }
++                } else {
++                    awaitPointerEvent()
++                }
++                if (event == null) {
++                    if (armedScrub && !scrubbing && !longPressed && onLongPress != null && hypot(total.x, total.y) < slop) {
++                        armedScrub = false
++                        longPressed = true
++                        suppressTap = true
++                        onLongPress()
++                    }
++                    continue
++                }
+                 val pressed = pressedOf(event)
+                 if (pressed.isEmpty()) {
+                     total = (event.changes.firstOrNull()?.position ?: (start + total)) - start
++                    if (armedScrub && !scrubbing && !longPressed && onLongPress != null && hypot(total.x, total.y) < slop) {
++                        longPressed = true
++                        suppressTap = true
++                        onLongPress()
++                    }
+                     break
+                 }
+                 if (pressed.size >= 2) {
 diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorPlaybackRatingShade.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorPlaybackRatingShade.kt
 index dc141fc..a9b70e9 100644
 --- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorPlaybackRatingShade.kt
@@ -950,7 +1218,7 @@ index dc141fc..a9b70e9 100644
  import androidx.compose.ui.Alignment
  import androidx.compose.ui.Modifier
 diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorPlaybackScreen.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorPlaybackScreen.kt
-index a3ee6c7..6667ed0 100644
+index a3ee6c7..c2c3db8 100644
 --- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorPlaybackScreen.kt
 +++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorPlaybackScreen.kt
 @@ -32,7 +32,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
@@ -962,6 +1230,67 @@ index a3ee6c7..6667ed0 100644
  import androidx.compose.runtime.Composable
  import androidx.compose.runtime.CompositionLocalProvider
  import androidx.compose.runtime.DisposableEffect
+@@ -198,6 +198,7 @@ fun MonitorPlaybackScreen(value: MonitorPlaybackPresentation, actions: MonitorPl
+     var assistMode by remember { mutableStateOf(false) }
+     var conformMenu by remember { mutableStateOf(false) }
+     var infoOpen by remember { mutableStateOf(false) }
++    var showLongPressActions by remember { mutableStateOf(false) }
+     var zoom by remember { mutableStateOf(MonitorPlaybackZoom()) }
+     var frameScrubbing by remember { mutableStateOf(false) }
+     val editing = remember { MonitorPlaybackEditing() }
+@@ -237,6 +238,7 @@ fun MonitorPlaybackScreen(value: MonitorPlaybackPresentation, actions: MonitorPl
+         when {
+             confirmDelete != null || capturedDeletion != null -> cancelDeleteConfirmation()
+             currentActions.dismissAssistInspector() -> Unit
++            showLongPressActions -> showLongPressActions = false
+             infoOpen -> infoOpen = false
+             else -> currentActions.back()
+         }
+@@ -255,7 +257,7 @@ fun MonitorPlaybackScreen(value: MonitorPlaybackPresentation, actions: MonitorPl
+     LaunchedEffect(value.item) {
+         cancelDeleteConfirmation()
+         cancelEdit(MonitorEditingCancellation.CONTEXT_CHANGED)
+-        zoom = MonitorPlaybackZoom(); frameScrubbing = false; assistMode = false
++        zoom = MonitorPlaybackZoom(); frameScrubbing = false; assistMode = false; showLongPressActions = false
+         flashJob?.cancel(); flashSymbol = null
+     }
+     LaunchedEffect(infoOpen, conformMenu, chromeVisible, coverPresented) {
+@@ -466,6 +468,7 @@ fun MonitorPlaybackScreen(value: MonitorPlaybackPresentation, actions: MonitorPl
+                                 onPinchEnd = { if (currentValue.item == source) latestOnPinchEnd() },
+                                 onPan = { if (currentValue.item == source) latestOnPan(it) },
+                                 onPanEnd = { if (currentValue.item == source) latestOnPanEnd() },
++                                onLongPress = { if (currentValue.item == source) { currentActions.longPressFeedback(); showLongPressActions = true } },
+                             )
+                         }
+                         .pointerInput(value.item, value.doubleTapResetsZoom) {
+@@ -514,6 +517,27 @@ fun MonitorPlaybackScreen(value: MonitorPlaybackPresentation, actions: MonitorPl
+                 slots.canvasDetails(MonitorPlaybackCanvasContext(geometry, chromeVisible, assistMode,
+                     MonitorRect(0f, analysisTop, geometry.canvasWidth, max(1f, analysisBottom - analysisTop))))
+             }
++            if (showLongPressActions) {
++                MonitorMediaLongPressPopup(
++                    title = value.title,
++                    onSave = if (value.shareEnabled) {
++                        { showLongPressActions = false; withItem { currentActions.share(it) } }
++                    } else null,
++                    onDelete = if (actions.delete != null || actions.deletionConfirmation != null) {
++                        {
++                            showLongPressActions = false
++                            cancelDeleteConfirmation()
++                            val item = currentValue.item
++                            val typed = currentActions.deletionConfirmation
++                            if (typed != null && item != null) {
++                                capturedDeletion = typed.capture(item)
++                                capturedDeletionActions = typed.takeIf { capturedDeletion != null }
++                            } else confirmDelete = item
++                        }
++                    } else null,
++                    onDismiss = { showLongPressActions = false },
++                )
++            }
+             if (!ready || loadError != null) {
+                 Box(
+                     Modifier.fillMaxSize().background(MonitorPalette.backgroundDeep.copy(alpha = 0.72f)),
 diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorScopeMenus.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorScopeMenus.kt
 index 125918c..ab05a01 100644
 --- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorScopeMenus.kt
@@ -1079,10 +1408,10 @@ index c20951a..8cf181c 100644
  /** Edge-mounted logarithmic scale. Camera limits, labels and writes belong to the adapter. */
 diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/i18n/I18n.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/i18n/I18n.kt
 new file mode 100644
-index 0000000..1adcf7d
+index 0000000..6f98fb0
 --- /dev/null
 +++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/i18n/I18n.kt
-@@ -0,0 +1,1106 @@
+@@ -0,0 +1,1116 @@
 +package com.opencapture.monitorui.i18n
 +
 +import java.util.Locale
@@ -1174,6 +1503,11 @@ index 0000000..1adcf7d
 +    }
 +
 +    private val zhHans: Map<String, String> = mapOf(
++        "Save / Export" to "保存 / 导出",
++        "Delete from camera" to "从相机删除",
++        "Preparing image…" to "正在加载图片…",
++        "Delete this photo from the camera?" to "确定从相机永久删除此照片？",
++        "Delete all" to "全部删除",
 +        "OK" to "确定",
 +        "On" to "开",
 +        "Off" to "关",
@@ -1682,6 +2016,11 @@ index 0000000..1adcf7d
 +    )
 +
 +    private val zhHant: Map<String, String> = mapOf(
++        "Save / Export" to "儲存 / 匯出",
++        "Delete from camera" to "從相機刪除",
++        "Preparing image…" to "正在載入相片…",
++        "Delete this photo from the camera?" to "確定從相機永久刪除此相片？",
++        "Delete all" to "全部刪除",
 +        "OK" to "確定",
 +        "On" to "開",
 +        "Off" to "關",

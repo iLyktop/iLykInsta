@@ -28,6 +28,7 @@
 **iLykInsta** 在保留核心监看与媒体导出的基础上，专门针对 **Android 9 老设备与安卓智能手表** 做了系统级兼容与实机调试：
 
 - 🪶 **轻量纯粹**：安装包仅约 **90 MB**，专注连接相机、实时图传与相册浏览/导出。
+- 👆 **长按图片/视频快捷操作**：针对圆形表盘与大 R 角屏幕，在照片和视频预览界面直接**长按画面中央**即可弹出居中大按钮菜单，一键「保存 / 导出」或「从相机删除」，不再费力戳屏幕角落。
 - ⌚ **手表小屏友好**：内置小屏自适应缩放（`LocalDensity`）与窄屏单列布局，彻底解决配对页与菜单按钮显示不全的问题。
 - 📱 **真正兼容 Android 9**：全量排查并降级保护 Android 10+ 专属 API，Android 9 上自动走 OpenGL ES 渲染，稳定启动不闪退。
 - 🌐 **简繁中文自适应**：内置简体中文与繁体中文双语界面，自动跟随系统语言切换，海外系统回退英文。
@@ -37,7 +38,7 @@
 
 ## 📦 下载与安装
 
-前往 [**Releases 页面**](https://github.com/iLyktop/iLykInsta/releases/latest) 下载最新的 `iLykInsta-0.1.1-android9-arm64.apk` 直接安装即可。
+前往 [**Releases 页面**](https://github.com/iLyktop/iLykInsta/releases/latest) 下载最新的 `iLykInsta-0.1.2-android9-arm64.apk` 直接安装即可。
 
 | 项目 | 参数 |
 | :--- | :--- |
