@@ -30,13 +30,14 @@ The official Insta360 app weighs **2 GB+** and is heavy for older devices or And
 - 🪶 **Lightweight (~90 MB)**: Focused on camera connection, live monitoring, and fast media browsing/export.
 - ⌚ **Smartwatch UI Ready**: Adaptive `LocalDensity` scaling and forced single-column layouts on narrow/square screens so menus and pairing screens never clip.
 - 📱 **True Android 9 (API 28) Support**: Full `NewApi` audit and graceful fallbacks for all Android 10+ APIs, routing Android 9 live view through OpenGL ES.
+- 🌐 **Adaptive Chinese Localization**: Built-in Simplified & Traditional Chinese UI that automatically follows the device system locale (with English fallback).
 - 📸 **Working Photo & Video Gallery Export**: Fixes camera Wi-Fi HTTP routing, cache validation, and direct Android 9 gallery writes to `Pictures/iLykInsta/` and `Movies/iLykInsta/`.
 
 ---
 
 ## 📦 Download & Install
 
-Grab the latest signed APK from [**GitHub Releases**](https://github.com/iLyktop/iLykInsta/releases/latest) (`iLykInsta-0.1.0-android9-arm64.apk`).
+Grab the latest signed APK from [**GitHub Releases**](https://github.com/iLyktop/iLykInsta/releases/latest) (`iLykInsta-0.1.1-android9-arm64.apk`).
 
 | Field | Value |
 | :--- | :--- |

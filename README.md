@@ -30,13 +30,14 @@
 - 🪶 **轻量纯粹**：安装包仅约 **90 MB**，专注连接相机、实时图传与相册浏览/导出。
 - ⌚ **手表小屏友好**：内置小屏自适应缩放（`LocalDensity`）与窄屏单列布局，彻底解决配对页与菜单按钮显示不全的问题。
 - 📱 **真正兼容 Android 9**：全量排查并降级保护 Android 10+ 专属 API，Android 9 上自动走 OpenGL ES 渲染，稳定启动不闪退。
+- 🌐 **简繁中文自适应**：内置简体中文与繁体中文双语界面，自动跟随系统语言切换，海外系统回退英文。
 - 📸 **照片 & 视频一键导出相册**：修复 Android 9 下相机 Wi-Fi 路由、媒体缓存校验与相册写入问题，照片与视频直接导出至系统相册并立即可见。
 
 ---
 
 ## 📦 下载与安装
 
-前往 [**Releases 页面**](https://github.com/iLyktop/iLykInsta/releases/latest) 下载最新的 `iLykInsta-0.1.0-android9-arm64.apk` 直接安装即可。
+前往 [**Releases 页面**](https://github.com/iLyktop/iLykInsta/releases/latest) 下载最新的 `iLykInsta-0.1.1-android9-arm64.apk` 直接安装即可。
 
 | 项目 | 参数 |
 | :--- | :--- |

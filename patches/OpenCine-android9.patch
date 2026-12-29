@@ -63,6 +63,32 @@ index 1c21b5a..d8a5c04 100644
      buildFeatures { compose = true }
      compileOptions {
          sourceCompatibility = JavaVersion.VERSION_17
+diff --git a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/AddSetupChooserView.kt b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/AddSetupChooserView.kt
+index f0ae135..51f1db6 100644
+--- a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/AddSetupChooserView.kt
++++ b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/AddSetupChooserView.kt
+@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.rememberScrollState
+ import androidx.compose.foundation.shape.RoundedCornerShape
+ import androidx.compose.foundation.verticalScroll
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.material3.TextButton
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.DisposableEffect
+diff --git a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/CamerasScreens.kt b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/CamerasScreens.kt
+index fd7ee07..007a6f8 100644
+--- a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/CamerasScreens.kt
++++ b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/CamerasScreens.kt
+@@ -16,7 +16,7 @@ import androidx.compose.material3.AlertDialog
+ import androidx.compose.material3.DropdownMenu
+ import androidx.compose.material3.DropdownMenuItem
+ import androidx.compose.material3.OutlinedTextField
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.material3.TextButton
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.DisposableEffect
 diff --git a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MediaShare.kt b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MediaShare.kt
 index 6963138..9979489 100644
 --- a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MediaShare.kt
@@ -112,9 +138,18 @@ index 6963138..9979489 100644
  
      public companion object {
 diff --git a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorAppRoot.kt b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorAppRoot.kt
-index 7e7af1c..0055c8a 100644
+index 7e7af1c..829674b 100644
 --- a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorAppRoot.kt
 +++ b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorAppRoot.kt
+@@ -24,7 +24,7 @@ import androidx.compose.foundation.layout.fillMaxSize
+ import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.layout.size
+ import androidx.compose.foundation.shape.RoundedCornerShape
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.DisposableEffect
+ import androidx.compose.runtime.LaunchedEffect
 @@ -134,7 +134,9 @@ public class MonitorActivityLaunch {
              navigationBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT),
          )
@@ -126,6 +161,32 @@ index 7e7af1c..0055c8a 100644
          window.attributes.layoutInDisplayCutoutMode =
              if (Build.VERSION.SDK_INT >= 35) WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
              else WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+diff --git a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorCaptureButton.kt b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorCaptureButton.kt
+index f45810c..1612189 100644
+--- a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorCaptureButton.kt
++++ b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorCaptureButton.kt
+@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
+ import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.layout.size
+ import androidx.compose.foundation.shape.RoundedCornerShape
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.DisposableEffect
+ import androidx.compose.runtime.LaunchedEffect
+diff --git a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorChromeEdit.kt b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorChromeEdit.kt
+index 548eaef..bcb1d00 100644
+--- a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorChromeEdit.kt
++++ b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorChromeEdit.kt
+@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.layout.size
+ import androidx.compose.foundation.shape.CircleShape
+ import androidx.compose.foundation.shape.RoundedCornerShape
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
 diff --git a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorDeliveryBatchValues.kt b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorDeliveryBatchValues.kt
 index d1abfbf..724b289 100644
 --- a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorDeliveryBatchValues.kt
@@ -177,6 +238,71 @@ index 0b176cb..d50e13e 100644
                  if (!current(generation) || transfers[id]?.id != operation || !isActive) throw MediaServiceException(MediaServiceFailure.RETIRED)
                  if (id in state.value.progress) mutate { it.copy(progress = it.progress + (id to 1.0)) }
                  sleep(450)
+diff --git a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorOperatorCaptureInputs.kt b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorOperatorCaptureInputs.kt
+index b090b0b..0677441 100644
+--- a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorOperatorCaptureInputs.kt
++++ b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorOperatorCaptureInputs.kt
+@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.width
+ import androidx.compose.foundation.rememberScrollState
+ import androidx.compose.foundation.shape.RoundedCornerShape
+ import androidx.compose.foundation.verticalScroll
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.CompositionLocalProvider
+ import androidx.compose.runtime.DisposableEffect
+diff --git a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorPhotoRelease.kt b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorPhotoRelease.kt
+index 0ca1b4f..ade235b 100644
+--- a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorPhotoRelease.kt
++++ b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorPhotoRelease.kt
+@@ -8,7 +8,7 @@ import androidx.compose.foundation.gestures.waitForUpOrCancellation
+ import androidx.compose.foundation.layout.Box
+ import androidx.compose.foundation.layout.fillMaxSize
+ import androidx.compose.foundation.layout.size
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.LaunchedEffect
+ import androidx.compose.runtime.getValue
+diff --git a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorRecoveryOverlay.kt b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorRecoveryOverlay.kt
+index 7c3880c..f3f047f 100644
+--- a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorRecoveryOverlay.kt
++++ b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MonitorRecoveryOverlay.kt
+@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.size
+ import androidx.compose.foundation.layout.widthIn
+ import androidx.compose.foundation.shape.RoundedCornerShape
+ import androidx.compose.material3.CircularProgressIndicator
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+diff --git a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MultiviewStageView.kt b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MultiviewStageView.kt
+index 9ec21e0..b063aae 100644
+--- a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MultiviewStageView.kt
++++ b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/MultiviewStageView.kt
+@@ -24,7 +24,7 @@ import androidx.compose.foundation.verticalScroll
+ import androidx.compose.material3.CircularProgressIndicator
+ import androidx.compose.material3.DropdownMenu
+ import androidx.compose.material3.DropdownMenuItem
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.material3.TextButton
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.DisposableEffect
+diff --git a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/OperatorConsentDialog.kt b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/OperatorConsentDialog.kt
+index f68149a..a711de4 100644
+--- a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/OperatorConsentDialog.kt
++++ b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/OperatorConsentDialog.kt
+@@ -1,7 +1,7 @@
+ package com.opencapture.opencine.appkit
+ 
+ import androidx.compose.material3.AlertDialog
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.material3.TextButton
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.CompositionLocalProvider
 diff --git a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/OperatorHaptics.kt b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/OperatorHaptics.kt
 index 5055a07..f32b096 100644
 --- a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/OperatorHaptics.kt
@@ -193,6 +319,45 @@ index 5055a07..f32b096 100644
          }
          vibrator.vibrate(effect)
      }
+diff --git a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/PairingCalloutStack.kt b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/PairingCalloutStack.kt
+index 2921465..383ce1a 100644
+--- a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/PairingCalloutStack.kt
++++ b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/PairingCalloutStack.kt
+@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
+ import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.layout.size
+ import androidx.compose.foundation.shape.RoundedCornerShape
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.LaunchedEffect
+ import androidx.compose.runtime.collectAsState
+diff --git a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/StationNetworkSetup.kt b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/StationNetworkSetup.kt
+index 5d7e34d..9c17092 100644
+--- a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/StationNetworkSetup.kt
++++ b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/StationNetworkSetup.kt
+@@ -42,7 +42,7 @@ import androidx.compose.foundation.text.BasicTextField
+ import androidx.compose.foundation.text.KeyboardOptions
+ import androidx.compose.foundation.verticalScroll
+ import androidx.compose.material3.CircularProgressIndicator
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.DisposableEffect
+ import androidx.compose.runtime.LaunchedEffect
+diff --git a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/diagnostics/ManualProblemReportUi.kt b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/diagnostics/ManualProblemReportUi.kt
+index 1095967..1cd5996 100644
+--- a/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/diagnostics/ManualProblemReportUi.kt
++++ b/Android/appkit/src/main/kotlin/com/opencapture/opencine/appkit/diagnostics/ManualProblemReportUi.kt
+@@ -26,7 +26,7 @@ import androidx.compose.material3.AlertDialog
+ import androidx.compose.material3.OutlinedTextField
+ import androidx.compose.material3.OutlinedTextFieldDefaults
+ import androidx.compose.material3.Surface
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.material3.TextButton
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.DisposableEffect
 diff --git a/Android/camera-controls/build.gradle.kts b/Android/camera-controls/build.gradle.kts
 index a0152b6..03549b6 100644
 --- a/Android/camera-controls/build.gradle.kts
@@ -346,9 +511,18 @@ index 8ae18db..6b2d5fd 100644
      }
      buildFeatures { compose = true }
 diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorAssistPalette.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorAssistPalette.kt
-index 7ddc2aa..a37be3f 100644
+index 7ddc2aa..5d46fd5 100644
 --- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorAssistPalette.kt
 +++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorAssistPalette.kt
+@@ -24,7 +24,7 @@ import androidx.compose.foundation.layout.size
+ import androidx.compose.foundation.rememberScrollState
+ import androidx.compose.foundation.shape.RoundedCornerShape
+ import androidx.compose.foundation.verticalScroll
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.CompositionLocalProvider
+ import androidx.compose.runtime.DisposableEffect
 @@ -249,8 +249,8 @@ fun <T> MonitorAssistPalette(tools: List<T>, portrait: Boolean, locked: Boolean,
                              val down = awaitFirstDown(requireUnconsumed = false)
                              val nativeDown = currentEvent.motionEvent ?: return@awaitEachGesture
@@ -381,10 +555,352 @@ index 7ddc2aa..a37be3f 100644
 +private fun safeRawY(event: MotionEvent, index: Int): Float =
 +    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) event.getRawY(index)
 +    else event.rawY + (event.getY(index) - event.getY(0))
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorAssistTool.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorAssistTool.kt
+index 9394ad8..49dc269 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorAssistTool.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorAssistTool.kt
+@@ -1,7 +1,7 @@
+ package com.opencapture.monitorui
+ 
+ import androidx.compose.foundation.layout.Box
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorBatteryOutline.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorBatteryOutline.kt
+index 33106fe..0449f73 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorBatteryOutline.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorBatteryOutline.kt
+@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.offset
+ import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.layout.size
+ import androidx.compose.foundation.shape.RoundedCornerShape
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorBoundedReadoutText.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorBoundedReadoutText.kt
+index 640c075..b585175 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorBoundedReadoutText.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorBoundedReadoutText.kt
+@@ -2,6 +2,7 @@ package com.opencapture.monitorui
+ 
+ import androidx.compose.foundation.layout.Box
+ import androidx.compose.foundation.text.BasicText
++import com.opencapture.monitorui.i18n.I18n
+ import androidx.compose.foundation.text.TextAutoSize
+ import androidx.compose.runtime.Composable
+ import androidx.compose.ui.Modifier
+@@ -20,7 +21,7 @@ public fun MonitorBoundedReadoutText(value: String, modifier: Modifier = Modifie
+     maximumSize: Float = 14f, minimumSize: Float = 11f, color: Color = MonitorPalette.text) {
+     val maximum = maximumSize.takeIf { it.isFinite() }?.coerceAtLeast(1f) ?: 14f
+     val minimum = minimumSize.takeIf { it.isFinite() }?.coerceIn(1f, maximum) ?: minOf(11f, maximum)
+-    BasicText(value, modifier = modifier, style = MonitorTypography.readout(maximum).copy(color = color),
++    BasicText(I18n.tr(value), modifier = modifier, style = MonitorTypography.readout(maximum).copy(color = color),
+         maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
+         autoSize = if (minimum < maximum) TextAutoSize.StepBased(minimum.sp, maximum.sp, .25f.sp) else null)
+ }
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorCameraPage.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorCameraPage.kt
+index 10a0e31..d6d990c 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorCameraPage.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorCameraPage.kt
+@@ -26,7 +26,7 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+ import androidx.compose.foundation.shape.CircleShape
+ import androidx.compose.foundation.shape.RoundedCornerShape
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.Immutable
+ import androidx.compose.ui.Alignment
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorCameraSetups.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorCameraSetups.kt
+index e541ee4..81a7c79 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorCameraSetups.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorCameraSetups.kt
+@@ -31,7 +31,7 @@ import androidx.compose.foundation.shape.CircleShape
+ import androidx.compose.foundation.shape.RoundedCornerShape
+ import androidx.compose.material3.DropdownMenu
+ import androidx.compose.material3.DropdownMenuItem
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.Immutable
+ import androidx.compose.runtime.getValue
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorCaptureDrawer.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorCaptureDrawer.kt
+index abb226f..3b605e3 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorCaptureDrawer.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorCaptureDrawer.kt
+@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.IntrinsicSize
+ import androidx.compose.foundation.layout.Row
+ import androidx.compose.foundation.layout.fillMaxWidth
+ import androidx.compose.foundation.layout.width
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.LaunchedEffect
+ import androidx.compose.runtime.getValue
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorClipCatalog.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorClipCatalog.kt
+index d48a6c3..0c1de36 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorClipCatalog.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorClipCatalog.kt
+@@ -20,7 +20,7 @@ import androidx.compose.foundation.layout.size
+ import androidx.compose.foundation.layout.width
+ import androidx.compose.foundation.shape.CircleShape
+ import androidx.compose.foundation.shape.RoundedCornerShape
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.Immutable
+ import androidx.compose.ui.Alignment
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorCommandDashboard.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorCommandDashboard.kt
+index 605812a..96f801a 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorCommandDashboard.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorCommandDashboard.kt
+@@ -24,7 +24,7 @@ import androidx.compose.foundation.rememberScrollState
+ import androidx.compose.foundation.shape.RoundedCornerShape
+ import androidx.compose.foundation.text.TextAutoSize
+ import androidx.compose.foundation.verticalScroll
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.getValue
+ import androidx.compose.runtime.key
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorComponents.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorComponents.kt
+index 500bdb1..eb54b83 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorComponents.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorComponents.kt
+@@ -24,7 +24,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+ import androidx.compose.foundation.lazy.grid.items
+ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+ import androidx.compose.foundation.shape.RoundedCornerShape
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.Immutable
+ import androidx.compose.runtime.remember
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorDisplayButton.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorDisplayButton.kt
+index 3ebe44b..e1f3c30 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorDisplayButton.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorDisplayButton.kt
+@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.size
+ import androidx.compose.foundation.layout.width
+ import androidx.compose.foundation.shape.CircleShape
+ import androidx.compose.foundation.shape.RoundedCornerShape
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorDurationDial.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorDurationDial.kt
+index 1e78251..aa778b3 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorDurationDial.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorDurationDial.kt
+@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
+ import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.layout.size
+ import androidx.compose.foundation.shape.RoundedCornerShape
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.DisposableEffect
+ import androidx.compose.runtime.getValue
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorFalseColorReference.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorFalseColorReference.kt
+index 6a85c50..a63846b 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorFalseColorReference.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorFalseColorReference.kt
+@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.offset
+ import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.layout.size
+ import androidx.compose.foundation.shape.RoundedCornerShape
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorFeedMarks.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorFeedMarks.kt
+index a277b30..8f7dcd7 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorFeedMarks.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorFeedMarks.kt
+@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
+ import androidx.compose.foundation.layout.offset
+ import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.shape.RoundedCornerShape
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.remember
+ import androidx.compose.ui.Modifier
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorFocusResetButton.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorFocusResetButton.kt
+index 23b3f7e..f5de067 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorFocusResetButton.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorFocusResetButton.kt
+@@ -5,7 +5,7 @@ import androidx.compose.foundation.border
+ import androidx.compose.foundation.layout.Box
+ import androidx.compose.foundation.layout.size
+ import androidx.compose.foundation.shape.CircleShape
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorFramingMenus.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorFramingMenus.kt
+index 9170624..cffdbbe 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorFramingMenus.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorFramingMenus.kt
+@@ -5,7 +5,7 @@ import androidx.compose.foundation.border
+ import androidx.compose.foundation.layout.*
+ import androidx.compose.foundation.shape.RoundedCornerShape
+ import androidx.compose.material3.Slider
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorImageAssistMenus.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorImageAssistMenus.kt
+index a1de4e0..ab1e02d 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorImageAssistMenus.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorImageAssistMenus.kt
+@@ -3,7 +3,7 @@ package com.opencapture.monitorui
+ import androidx.compose.foundation.layout.*
+ import androidx.compose.foundation.clickable
+ import androidx.compose.foundation.interaction.MutableInteractionSource
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.remember
+ import androidx.compose.ui.Alignment
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorImagePreview.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorImagePreview.kt
+index db4c014..04cfa23 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorImagePreview.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorImagePreview.kt
+@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
+ import androidx.compose.foundation.layout.fillMaxWidth
+ import androidx.compose.foundation.layout.height
+ import androidx.compose.foundation.shape.RoundedCornerShape
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorInspector.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorInspector.kt
+index 4884d7d..9697c6e 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorInspector.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorInspector.kt
+@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.size
+ import androidx.compose.foundation.layout.width
+ import androidx.compose.foundation.shape.GenericShape
+ import androidx.compose.foundation.shape.RoundedCornerShape
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.staticCompositionLocalOf
+ import androidx.compose.runtime.LaunchedEffect
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorLabelWheel.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorLabelWheel.kt
+index 34e5967..29d4b55 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorLabelWheel.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorLabelWheel.kt
+@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.layout.requiredHeight
+ import androidx.compose.foundation.lazy.LazyColumn
+ import androidx.compose.foundation.lazy.LazyListState
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.LaunchedEffect
+ import androidx.compose.runtime.derivedStateOf
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorLegalLinks.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorLegalLinks.kt
+index 050a17a..81cfe64 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorLegalLinks.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorLegalLinks.kt
+@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.Column
+ import androidx.compose.foundation.layout.Row
+ import androidx.compose.foundation.layout.fillMaxWidth
+ import androidx.compose.foundation.layout.sizeIn
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorMediaDeliveryPanel.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorMediaDeliveryPanel.kt
+index bb93cd2..a316521 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorMediaDeliveryPanel.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorMediaDeliveryPanel.kt
+@@ -23,7 +23,7 @@ import androidx.compose.material3.DropdownMenu
+ import androidx.compose.material3.DropdownMenuItem
+ import androidx.compose.material3.Switch
+ import androidx.compose.material3.SwitchDefaults
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.getValue
+ import androidx.compose.runtime.mutableStateOf
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorMediaDeliveryProgressPanel.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorMediaDeliveryProgressPanel.kt
+index b1f77e0..4474c80 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorMediaDeliveryProgressPanel.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorMediaDeliveryProgressPanel.kt
+@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.layout.size
+ import androidx.compose.foundation.shape.RoundedCornerShape
+ import androidx.compose.material3.CircularProgressIndicator
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorMediaFilterForm.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorMediaFilterForm.kt
+index 74a95d5..21769ca 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorMediaFilterForm.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorMediaFilterForm.kt
+@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
+ import androidx.compose.foundation.layout.heightIn
+ import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.shape.RoundedCornerShape
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.Immutable
+ import androidx.compose.runtime.getValue
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorMediaNavigation.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorMediaNavigation.kt
+index 0ac3d2d..8707914 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorMediaNavigation.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorMediaNavigation.kt
+@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Column
+ import androidx.compose.foundation.layout.Row
+ import androidx.compose.foundation.layout.Spacer
+ import androidx.compose.foundation.layout.fillMaxWidth
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.Immutable
+ import androidx.compose.ui.Modifier
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorNDFilterChip.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorNDFilterChip.kt
+index 707db0a..90b8b93 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorNDFilterChip.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorNDFilterChip.kt
+@@ -3,7 +3,7 @@ package com.opencapture.monitorui
+ import androidx.compose.foundation.layout.Box
+ import androidx.compose.foundation.layout.fillMaxSize
+ import androidx.compose.foundation.layout.padding
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
 diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorPairCameraPage.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorPairCameraPage.kt
-index 4155ca7..8a3d4f1 100644
+index 4155ca7..61da5fa 100644
 --- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorPairCameraPage.kt
 +++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorPairCameraPage.kt
+@@ -24,7 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
+ import androidx.compose.foundation.verticalScroll
+ import androidx.compose.material3.DropdownMenu
+ import androidx.compose.material3.DropdownMenuItem
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.Immutable
+ import androidx.compose.runtime.getValue
 @@ -139,7 +139,7 @@ fun MonitorPairCameraPage(
      extra: @Composable ColumnScope.() -> Unit = {},
  ) {
@@ -394,10 +910,136 @@ index 4155ca7..8a3d4f1 100644
          val tablet = minOf(maxWidth, maxHeight) >= 600.dp
          val railWidth = if (tablet) 268.dp else 210.dp
          if (portrait) {
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorPlaybackChrome.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorPlaybackChrome.kt
+index 15922a4..de553c7 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorPlaybackChrome.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorPlaybackChrome.kt
+@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.widthIn
+ import androidx.compose.foundation.rememberScrollState
+ import androidx.compose.foundation.shape.RoundedCornerShape
+ import androidx.compose.foundation.verticalScroll
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.Immutable
+ import androidx.compose.ui.Alignment
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorPlaybackControls.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorPlaybackControls.kt
+index 3fafd6c..0aa0944 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorPlaybackControls.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorPlaybackControls.kt
+@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.size
+ import androidx.compose.foundation.layout.width
+ import androidx.compose.foundation.shape.CircleShape
+ import androidx.compose.foundation.shape.RoundedCornerShape
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.DisposableEffect
+ import androidx.compose.runtime.compositionLocalOf
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorPlaybackRatingShade.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorPlaybackRatingShade.kt
+index dc141fc..a9b70e9 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorPlaybackRatingShade.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorPlaybackRatingShade.kt
+@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.Row
+ import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.layout.size
+ import androidx.compose.foundation.shape.RoundedCornerShape
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorPlaybackScreen.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorPlaybackScreen.kt
+index a3ee6c7..6667ed0 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorPlaybackScreen.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorPlaybackScreen.kt
+@@ -32,7 +32,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
+ import androidx.compose.foundation.shape.CircleShape
+ import androidx.compose.foundation.shape.RoundedCornerShape
+ import androidx.compose.material3.CircularProgressIndicator
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.CompositionLocalProvider
+ import androidx.compose.runtime.DisposableEffect
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorScopeMenus.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorScopeMenus.kt
+index 125918c..ab05a01 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorScopeMenus.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorScopeMenus.kt
+@@ -3,7 +3,7 @@ package com.opencapture.monitorui
+ import androidx.compose.foundation.layout.Spacer
+ import androidx.compose.foundation.layout.height
+ import androidx.compose.foundation.layout.padding
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.text.font.FontWeight
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorScopePlots.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorScopePlots.kt
+index 4af62d2..e8d9241 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorScopePlots.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorScopePlots.kt
+@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.layout.width
+ import androidx.compose.foundation.layout.offset
+ import androidx.compose.foundation.layout.size
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.ui.Alignment
+ import androidx.compose.foundation.shape.RoundedCornerShape
+ import androidx.compose.runtime.Composable
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorStatusChrome.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorStatusChrome.kt
+index 5821e41..c6cc064 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorStatusChrome.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorStatusChrome.kt
+@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.layout.width
+ import androidx.compose.foundation.layout.wrapContentWidth
+ import androidx.compose.foundation.shape.RoundedCornerShape
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorTelemetry.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorTelemetry.kt
+index a21a4b2..d18f918 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorTelemetry.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorTelemetry.kt
+@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.height
+ import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.layout.size
+ import androidx.compose.foundation.shape.RoundedCornerShape
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.getValue
+ import androidx.compose.runtime.mutableStateOf
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorToolInspector.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorToolInspector.kt
+index 4c5ce92..5840dfe 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorToolInspector.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorToolInspector.kt
+@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.height
+ import androidx.compose.foundation.layout.size
+ import androidx.compose.foundation.layout.width
+ import androidx.compose.foundation.rememberScrollState
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.CompositionLocalProvider
+ import androidx.compose.runtime.getValue
 diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorZoomDisc.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorZoomDisc.kt
-index c20951a..a11d4ce 100644
+index c20951a..8cf181c 100644
 --- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorZoomDisc.kt
 +++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/MonitorZoomDisc.kt
+@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.waterfall
+ import androidx.compose.foundation.layout.fillMaxSize
+ import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.layout.size
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.LaunchedEffect
+ import androidx.compose.runtime.getValue
 @@ -85,17 +85,26 @@ private data class ZoomGestureGeometry(
  @Suppress("DEPRECATION")
  private fun physicalZoomInsets(view: android.view.View, observed: IntRect): IntRect {
@@ -435,6 +1077,1360 @@ index c20951a..a11d4ce 100644
  }
  
  /** Edge-mounted logarithmic scale. Camera limits, labels and writes belong to the adapter. */
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/i18n/I18n.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/i18n/I18n.kt
+new file mode 100644
+index 0000000..1adcf7d
+--- /dev/null
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/i18n/I18n.kt
+@@ -0,0 +1,1106 @@
++package com.opencapture.monitorui.i18n
++
++import java.util.Locale
++
++public object I18n {
++    public enum class Lang { EN, ZH_HANS, ZH_HANT }
++
++    public fun currentLang(): Lang {
++        val loc = Locale.getDefault()
++        if (!loc.language.equals("zh", ignoreCase = true)) return Lang.EN
++        val script = loc.script
++        if (script.equals("Hant", ignoreCase = true)) return Lang.ZH_HANT
++        if (script.equals("Hans", ignoreCase = true)) return Lang.ZH_HANS
++        val country = loc.country.uppercase(Locale.US)
++        return if (country == "TW" || country == "HK" || country == "MO") Lang.ZH_HANT else Lang.ZH_HANS
++    }
++
++    public fun tr(text: String): String {
++        val lang = currentLang()
++        if (lang == Lang.EN || text.isEmpty()) return text
++        val map = if (lang == Lang.ZH_HANT) zhHant else zhHans
++        map[text]?.let { return it }
++        val trimmed = text.trim()
++        if (trimmed != text) {
++            map[trimmed]?.let { return text.replace(trimmed, it) }
++        }
++        return translateDynamic(text, lang) ?: text
++    }
++
++    private val reSavedPhotos = Regex("^Saved (\\d+) (?:item|items|clip|clips) to Photos(\\.)?$")
++    private val reSavePhotos = Regex("^Save (\\d+) (?:item|items|clip|clips) to Photos$")
++    private val reCantCache = Regex("^Couldn't cache (\\d+) clip\\(s\\) from the camera\\. Check the connection and try again\\.$")
++    private val reDestination = Regex("^Destination: (.+)$")
++    private val reSeconds = Regex("^(\\d+) seconds?$")
++    private val reMinutes = Regex("^(\\d+) minutes?$")
++    private val reRateStars = Regex("^Rate (\\d+) stars?$")
++    private val reShareCount = Regex("^Share (\\d+) (?:item|items|clip|clips)$")
++    private val reExportCount = Regex("^Export (\\d+) (?:item|items|clip|clips)$")
++    private val reDeleteCount = Regex("^Delete (\\d+) (?:item|items|clip|clips)(\\?)?$")
++    private val reSelectedCount = Regex("^(\\d+) selected$")
++    private val reClipsCount = Regex("^(\\d+) clips?$")
++    private val reItemsCount = Regex("^(\\d+) items?$")
++    private val rePhotosCount = Regex("^(\\d+) photos?$")
++    private val reVideosCount = Regex("^(\\d+) videos?$")
++    private val reCachingOf = Regex("^Caching (\\d+) of (\\d+)(\\.\\.\\.|…)?$")
++    private val reSavingOf = Regex("^Saving (\\d+) of (\\d+)(\\.\\.\\.|…)?$")
++    private val reExportingOf = Regex("^Exporting (\\d+) of (\\d+)(\\.\\.\\.|…)?$")
++    private val reSavedTo = Regex("^Saved to (.+)$")
++    private val reLastConnected = Regex("^Last connected (.+)$")
++
++    private fun translateDynamic(text: String, lang: Lang): String? {
++        val hant = lang == Lang.ZH_HANT
++        reSavedPhotos.matchEntire(text)?.let { m ->
++            val n = m.groupValues[1]
++            return if (hant) "已儲存 $n 個項目至相簿" else "已保存 $n 个项目到相册"
++        }
++        reSavePhotos.matchEntire(text)?.let { m ->
++            val n = m.groupValues[1]
++            return if (hant) "儲存 $n 個項目至相簿" else "保存 $n 个项目到相册"
++        }
++        reCantCache.matchEntire(text)?.let { m ->
++            val n = m.groupValues[1]
++            return if (hant) "無法從相機快取 $n 個檔案，請檢查連線後重試。" else "无法从相机缓存 $n 个文件，请检查连接后重试。"
++        }
++        reDestination.matchEntire(text)?.let { m ->
++            val d = tr(m.groupValues[1])
++            return if (hant) "目標：$d" else "目标：$d"
++        }
++        reSeconds.matchEntire(text)?.let { m -> return "${m.groupValues[1]} 秒" }
++        reMinutes.matchEntire(text)?.let { m -> return if (hant) "${m.groupValues[1]} 分鐘" else "${m.groupValues[1]} 分钟" }
++        reRateStars.matchEntire(text)?.let { m -> return if (hant) "評 ${m.groupValues[1]} 星" else "评 ${m.groupValues[1]} 星" }
++        reShareCount.matchEntire(text)?.let { m -> return if (hant) "分享 ${m.groupValues[1]} 個項目" else "分享 ${m.groupValues[1]} 个项目" }
++        reExportCount.matchEntire(text)?.let { m -> return if (hant) "匯出 ${m.groupValues[1]} 個項目" else "导出 ${m.groupValues[1]} 个项目" }
++        reDeleteCount.matchEntire(text)?.let { m ->
++            val q = if (m.groupValues[2].isNotEmpty()) "？" else ""
++            return if (hant) "刪除 ${m.groupValues[1]} 個項目$q" else "删除 ${m.groupValues[1]} 个项目$q"
++        }
++        reSelectedCount.matchEntire(text)?.let { m -> return if (hant) "已選 ${m.groupValues[1]} 項" else "已选 ${m.groupValues[1]} 项" }
++        reClipsCount.matchEntire(text)?.let { m -> return if (hant) "${m.groupValues[1]} 個素材" else "${m.groupValues[1]} 个素材" }
++        reItemsCount.matchEntire(text)?.let { m -> return if (hant) "${m.groupValues[1]} 個項目" else "${m.groupValues[1]} 个项目" }
++        rePhotosCount.matchEntire(text)?.let { m -> return if (hant) "${m.groupValues[1]} 張相片" else "${m.groupValues[1]} 张照片" }
++        reVideosCount.matchEntire(text)?.let { m -> return if (hant) "${m.groupValues[1]} 段影片" else "${m.groupValues[1]} 个视频" }
++        reCachingOf.matchEntire(text)?.let { m -> return if (hant) "正在快取 ${m.groupValues[1]} / ${m.groupValues[2]}…" else "正在缓存 ${m.groupValues[1]} / ${m.groupValues[2]}…" }
++        reSavingOf.matchEntire(text)?.let { m -> return if (hant) "正在儲存 ${m.groupValues[1]} / ${m.groupValues[2]}…" else "正在保存 ${m.groupValues[1]} / ${m.groupValues[2]}…" }
++        reExportingOf.matchEntire(text)?.let { m -> return if (hant) "正在匯出 ${m.groupValues[1]} / ${m.groupValues[2]}…" else "正在导出 ${m.groupValues[1]} / ${m.groupValues[2]}…" }
++        reSavedTo.matchEntire(text)?.let { m -> return if (hant) "已儲存至 ${m.groupValues[1]}" else "已保存至 ${m.groupValues[1]}" }
++        reLastConnected.matchEntire(text)?.let { m -> return if (hant) "上次連線 ${m.groupValues[1]}" else "上次连接 ${m.groupValues[1]}" }
++        return null
++    }
++
++    private val zhHans: Map<String, String> = mapOf(
++        "OK" to "确定",
++        "On" to "开",
++        "Off" to "关",
++        "Auto" to "自动",
++        "Back" to "返回",
++        "Done" to "完成",
++        "Next" to "下一步",
++        "None" to "无",
++        "Open" to "打开",
++        "Save" to "保存",
++        "Saved" to "已保存",
++        "Stop" to "停止",
++        "Start" to "开始",
++        "Play" to "播放",
++        "Pause" to "暂停",
++        "Mute" to "静音",
++        "Unmute" to "取消静音",
++        "Allow" to "允许",
++        "Accept" to "接受",
++        "Cancel" to "取消",
++        "Close" to "关闭",
++        "Clear" to "清除",
++        "Delete" to "删除",
++        "Remove" to "移除",
++        "Rename" to "重命名",
++        "Retry" to "重试",
++        "Try again" to "重试",
++        "Share" to "分享",
++        "SHARE" to "分享",
++        "Export" to "导出",
++        "EXPORT" to "导出",
++        "Upload" to "上传",
++        "Filter" to "筛选",
++        "Connect" to "连接",
++        "Disconnect" to "断开连接",
++        "Reconnect" to "重新连接",
++        "Continue" to "继续",
++        "Discard" to "放弃",
++        "Collapse" to "收起",
++        "Not now" to "暂不",
++        "Turn on" to "开启",
++        "Enabled" to "已启用",
++        "Not set" to "未设置",
++        "Not selected" to "未选择",
++        "Not configured" to "未配置",
++        "Selected" to "已选",
++        "Options" to "选项",
++        "Help" to "帮助",
++        "Settings" to "设置",
++        "Open Settings" to "打开设置",
++        "Reset to defaults" to "恢复默认设置",
++        "Coming soon" to "即将推出",
++        "Coming soon." to "即将推出。",
++        "Sign in" to "登录",
++        "Log out" to "退出登录",
++        "Signed out" to "已退出登录",
++        "MORE ⌄" to "更多 ⌄",
++        "Pair" to "配对",
++        "Pairing…" to "正在配对…",
++        "Pair a camera" to "配对相机",
++        "Pair a new camera" to "配对新相机",
++        "Pair again" to "重新配对",
++        "Ready to pair" to "准备配对",
++        "Before you pair" to "配对前须知",
++        "BEFORE YOU CONNECT" to "连接前须知",
++        "Add camera" to "添加相机",
++        "Add setup" to "添加方案",
++        "Edit setup" to "编辑方案",
++        "Rename setup" to "重命名方案",
++        "Setup options" to "方案选项",
++        "Your cameras" to "你的相机",
++        "Nearby cameras" to "附近的相机",
++        "Nearby devices" to "附近的设备",
++        "NEARBY" to "附近",
++        "PAIRED" to "已配对",
++        "SAVED ON THIS PHONE" to "已保存于本机",
++        "LAST USED" to "最近使用",
++        "IN USE" to "使用中",
++        "No cameras yet" to "暂无相机",
++        "No cameras saved yet" to "暂未保存相机",
++        "Find your camera" to "查找相机",
++        "Looking for cameras" to "正在搜索相机",
++        "Looking for nearby cameras…" to "正在搜索附近相机…",
++        "Scanning for cameras" to "正在扫描相机",
++        "Scanning for camera…" to "正在扫描相机…",
++        "Finishing camera scan…" to "正在完成相机扫描…",
++        "Still looking" to "仍在搜索",
++        "Scan again" to "重新扫描",
++        "Camera within range" to "相机在附近",
++        "Nearby · ready to connect" to "在附近 · 可连接",
++        "Connected · password saved" to "已连接 · 已保存密码",
++        "Insta360 · nearby" to "Insta360 · 附近",
++        "Connecting" to "正在连接",
++        "Connecting…" to "正在连接…",
++        "Connecting (Bluetooth)…" to "正在通过蓝牙连接…",
++        "Connected" to "已连接",
++        "Disconnected" to "已断开",
++        "NOT CONNECTED" to "未连接",
++        "No camera connected" to "未连接相机",
++        "Camera connected" to "相机已连接",
++        "tap to reconnect" to "点击重连",
++        "Remove camera" to "移除相机",
++        "Remove camera?" to "确定移除此相机？",
++        "Rename camera" to "重命名相机",
++        "Pair a new camera to start monitoring." to "配对新相机以开始监看。",
++        "Turn the camera on and keep this phone nearby." to "请开启相机并将其放在设备附近。",
++        "Turn the Luna on and keep this phone nearby. It shows up by the last characters of its serial number." to "请开启 Luna 相机并靠近本机，列表将显示其序列号后几位。",
++        "Before pairing, force quit the Insta360 app." to "配对前请先彻底关闭官方 Insta360 应用。",
++        "Close the Insta360 app on other phones so the camera is free" to "请关闭其他手机上的 Insta360 应用以释放相机连接",
++        "Close the Insta360 app on every phone near the camera. Make sure the camera is on and activated, then move closer." to "请关闭附近所有手机上的 Insta360 应用，确认相机已开机激活并靠近本机。",
++        "Approve on the camera" to "请在相机上确认",
++        "Approve on the camera screen" to "请在相机屏幕上点击允许",
++        "Tap Allow on the camera screen" to "请在相机屏幕上点击“允许”",
++        "Needs approval on the camera" to "需要在相机上授权",
++        "Nothing to type. Approve it on the camera" to "无需输入密码，直接在相机上确认即可",
++        "If the camera asks to allow this phone, tap Allow on its screen. First-time pairing can wait up to 90 seconds." to "若相机弹出授权提示，请点击屏幕上的“允许”。首次配对最多可能需要 90 秒。",
++        "Reading Wi-Fi credentials…" to "正在读取相机 Wi-Fi 凭证…",
++        "Joining camera Wi-Fi…" to "正在连接相机 Wi-Fi…",
++        "Join camera Wi-Fi" to "连接相机 Wi-Fi",
++        "Opening datalink…" to "正在建立数据连接…",
++        "Opening the video link…" to "正在打开图传连接…",
++        "Waiting for the camera" to "正在等待相机响应",
++        "Waiting for the camera network" to "正在等待相机网络",
++        "Waiting for picture" to "正在等待画面",
++        "Waiting for preview" to "正在等待预览",
++        "Monitoring opens when the picture is ready" to "画面就绪后将自动进入监看",
++        "Wait here, we keep the Bluetooth link alive" to "请停留在此页面以保持蓝牙连接",
++        "Tap Join when Android asks to join the camera network" to "当系统弹窗询问是否加入相机网络时，请点击“连接”",
++        "Android asks to join the camera network" to "系统将请求连接相机网络",
++        "We read the camera's Wi-Fi over Bluetooth, then join it for you." to "应用会通过蓝牙读取相机 Wi-Fi 信息并自动为你连接。",
++        "Leave the camera on. It brings up its own 5 GHz Wi-Fi" to "请保持相机开机，它将开启 5 GHz 热点",
++        "In use by another device" to "已被其他设备占用",
++        "Not found. Power it on to reconnect" to "未找到相机，请开机后重试",
++        "The scan did not finish. Try Scan again." to "扫描未完成，请点击重新扫描。",
++        "Give this camera a name you'll recognize." to "给这台相机起一个好记的名字。",
++        "Turn Bluetooth on" to "请开启蓝牙",
++        "Bluetooth" to "蓝牙",
++        "Bluetooth link" to "蓝牙连接",
++        "Bluetooth scan" to "蓝牙扫描",
++        "Location" to "位置权限",
++        "Android 10 and 11 only find Bluetooth cameras while Location is on." to "Android 9–11 需要开启位置服务才能扫描蓝牙相机。",
++        "Connection" to "连接",
++        "Camera Wi-Fi" to "相机 Wi-Fi",
++        "Camera network" to "相机网络",
++        "Shared Wi-Fi" to "共享 Wi-Fi",
++        "Hotspot" to "个人热点",
++        "HOTSPOT NAME" to "热点名称",
++        "Hotspot name" to "热点名称",
++        "HOTSPOT PASSWORD" to "热点密码",
++        "THIS PHONE’S HOTSPOT" to "本机热点",
++        "THIS PHONE IS ON" to "本机当前网络",
++        "IN SETTINGS › HOTSPOT" to "在 系统设置 › 热点 中查看",
++        "Hotspot is on" to "热点已开启",
++        "Turn on Hotspot" to "开启热点",
++        "Choose Wi-Fi" to "选择 Wi-Fi",
++        "Choose hotspot" to "选择热点",
++        "Choose the network" to "选择网络",
++        "Connect over Wi-Fi" to "通过 Wi-Fi 连接",
++        "Connect over Hotspot" to "通过热点连接",
++        "Connect your cameras" to "连接你的相机",
++        "How should this camera connect?" to "此相机应如何连接？",
++        "How will your cameras connect?" to "相机将如何连接？",
++        "Network name" to "网络名称",
++        "Password" to "密码",
++        "Password saved" to "密码已保存",
++        "Show password" to "显示密码",
++        "Hide password" to "隐藏密码",
++        "Other network" to "其他网络",
++        "Other network…" to "其他网络…",
++        "No networks found yet" to "暂未发现网络",
++        "The camera is looking for networks…" to "相机正在搜索网络…",
++        "Turn the camera on to find networks" to "请开启相机以搜索网络",
++        "Switching networks…" to "正在切换网络…",
++        "Active link" to "当前链路",
++        "Video link" to "图传链路",
++        "Open video link" to "打开图传",
++        "Current Transport" to "当前传输方式",
++        "Hop to internet" to "临时切回互联网",
++        "Open Multiview" to "打开多机位监看",
++        "Exit Multiview" to "退出多机位",
++        "Multiview tools" to "多机位工具",
++        "All connected cameras" to "所有已连接相机",
++        "Watch a feed" to "观看共享画面",
++        "Joining shared feed…" to "正在加入共享画面…",
++        "Best on the move" to "适合移动拍摄",
++        "Best for studios and several cameras" to "适合棚拍与多机位",
++        "Use the 2.4 GHz band" to "请使用 2.4 GHz 频段",
++        "Live" to "实时",
++        "LIVE" to "实时",
++        "Live View" to "实时监看",
++        "Live view" to "实时监看",
++        "Live picture" to "实时画面",
++        "Feed paused" to "画面已暂停",
++        "Standby" to "待机",
++        "STBY" to "待机",
++        "Idle" to "空闲",
++        "WAIT" to "等待",
++        "HOLD" to "保持",
++        "STABLE" to "稳定",
++        "Stable" to "稳定",
++        "POOR" to "较差",
++        "Poor" to "较差",
++        "Record" to "录制",
++        "Recording" to "录制中",
++        "Capturing" to "拍摄中",
++        "Start recording" to "开始录制",
++        "Stop recording" to "停止录制",
++        "Stopping recording" to "正在停止录制",
++        "Start recording?" to "确定开始录制？",
++        "Stop recording?" to "确定停止录制？",
++        "Record all" to "全部录制",
++        "Stop all recording" to "停止全部录制",
++        "Record on all cameras?" to "在所有相机上开始录制？",
++        "Stop recording on all cameras?" to "停止所有相机的录制？",
++        "Take photo" to "拍照",
++        "Photo" to "照片",
++        "Video" to "视频",
++        "Slow Motion" to "慢动作",
++        "Timelapse" to "延时摄影",
++        "TimeShift" to "移动延时",
++        "PureVideo" to "夜景录像",
++        "Mode" to "模式",
++        "Format" to "格式",
++        "FORMAT" to "格式",
++        "Codec" to "编码",
++        "Quality" to "画质",
++        "Lens" to "镜头",
++        "Color" to "色彩",
++        "COLOUR" to "色彩",
++        "Look" to "风格",
++        "Choose look" to "选择色彩风格",
++        "Standard" to "标准",
++        "Custom" to "自定义",
++        "Native" to "原生",
++        "Clean" to "纯净",
++        "Command" to "控制面板",
++        "Controls" to "控制",
++        "Camera" to "相机",
++        "Camera settings" to "相机设置",
++        "Camera monitor" to "相机监看",
++        "Camera battery" to "相机电量",
++        "Phone battery" to "本机电量",
++        "Batteries" to "电量",
++        "Auto exposure" to "自动曝光",
++        "Manual exposure" to "手动曝光",
++        "EV Meter" to "测光表",
++        "Metering Face" to "人脸测光",
++        "Metering Matrix" to "矩阵测光",
++        "Face priority" to "人脸优先",
++        "ND Suggestion" to "ND 滤镜建议",
++        "Gimbal" to "云台",
++        "Gimbal Stick" to "云台摇杆",
++        "Gimbal joystick" to "云台摇杆",
++        "On-screen joystick" to "屏幕虚拟摇杆",
++        "Deep Track" to "深度追踪",
++        "Stop subject tracking" to "停止目标追踪",
++        "Recenter focus" to "重置对焦点",
++        "Roll Lock" to "横滚锁定",
++        "Close zoom" to "关闭变焦",
++        "Close camera control" to "关闭相机控制",
++        "Close monitoring" to "关闭监看",
++        "Edit view" to "编辑界面",
++        "Change display mode" to "切换显示模式",
++        "DISP 1 · Live" to "显示 1 · 实时",
++        "DISP 1 live" to "显示 1 实时",
++        "DISP 2 · Clean" to "显示 2 · 纯净",
++        "DISP 2 clean" to "显示 2 纯净",
++        "DISP 3 · Command" to "显示 3 · 控制台",
++        "Fit feed in frame" to "画面适应屏幕",
++        "Fill frame with feed" to "画面铺满屏幕",
++        "FIT" to "适应",
++        "FILL" to "填充",
++        "WIDE" to "广角",
++        "TELE" to "长焦",
++        "ZOOM" to "变焦",
++        "FOCUS" to "对焦",
++        "IRIS" to "光圈",
++        "ASSIST" to "辅助",
++        "View Assist" to "监看辅助",
++        "view assists" to "监看辅助",
++        "Scopes & overlays" to "示波器与辅助线",
++        "Peaking" to "峰值对焦",
++        "PEAK" to "峰值",
++        "Zebra" to "斑马纹",
++        "False Color" to "伪色",
++        "Waveform" to "波形图",
++        "WAVE" to "波形",
++        "Histogram" to "直方图",
++        "Histo" to "直方图",
++        "Vectorscope" to "矢量示波器",
++        "VECTOR" to "矢量",
++        "Parade" to "分量图",
++        "PARADE" to "分量",
++        "RGB Parade" to "RGB 分量图",
++        "Traffic Lights" to "曝光警示灯",
++        "Audio Levels" to "音频电平",
++        "Guides" to "辅助线",
++        "GUIDE LINES" to "辅助线",
++        "Grid" to "网格",
++        "GRID" to "网格",
++        "Show Grid" to "显示网格",
++        "Thirds" to "三分线",
++        "Phi Grid" to "黄金分割线",
++        "Diagonal" to "对角线",
++        "Crosshair" to "中心十字线",
++        "Level" to "水平仪",
++        "Horizon" to "地平线",
++        "Mirror" to "镜像",
++        "MIRROR" to "镜像",
++        "Horizontal" to "水平",
++        "Vertical" to "垂直",
++        "Anamorphic Desqueeze" to "变形宽银幕还原",
++        "DESQ" to "变形",
++        "DE-SQ" to "变形",
++        "Ratio" to "比例",
++        "Custom ratio" to "自定义比例",
++        "Scale" to "缩放",
++        "Brightness" to "亮度",
++        "Threshold" to "阈值",
++        "Sensitivity" to "灵敏度",
++        "Highlight" to "高光",
++        "Midtone" to "中间调",
++        "Middle gray" to "中灰",
++        "Safe clip" to "安全裁切",
++        "Safe crush" to "暗部保护",
++        "Crush/Clip Compensation" to "高光/暗部补偿",
++        "Mask outside frame" to "遮罩画框外区域",
++        "Show dB values" to "显示 dB 数值",
++        "Red" to "红色",
++        "Green" to "绿色",
++        "Blue" to "蓝色",
++        "Cyan" to "青色",
++        "Amber" to "琥珀色",
++        "White" to "白色",
++        "Small" to "小",
++        "Medium" to "中",
++        "Large" to "大",
++        "AF Box" to "对焦框",
++        "Face Box" to "人脸框",
++        "Status Bar" to "状态栏",
++        "Tool Bar" to "工具栏",
++        "Zoom Chip" to "变焦标签",
++        "Lock Button" to "锁定按钮",
++        "Timecode" to "时间码",
++        "Shown" to "显示",
++        "Hidden" to "隐藏",
++        "Media" to "相册",
++        "Media library" to "相机媒体库",
++        "Back to media" to "返回媒体库",
++        "Grid view" to "网格视图",
++        "List view" to "列表视图",
++        "Sort clips" to "排序",
++        "Filter library" to "筛选媒体",
++        "Clear all filters" to "清除所有筛选",
++        "Select clip" to "选择文件",
++        "Deselect clip" to "取消选择",
++        "Toggle selection" to "切换选中",
++        "Nothing selected yet" to "暂未选择文件",
++        "Select at least one clip." to "请至少选择一个文件。",
++        "CLIP INFO" to "文件信息",
++        "Clip information" to "文件信息",
++        "Close clip information" to "关闭文件信息",
++        "Filename" to "文件名",
++        "File" to "文件",
++        "Size" to "大小",
++        "SIZE" to "大小",
++        "DATE" to "日期",
++        "Duration" to "时长",
++        "unknown date" to "未知日期",
++        "unknown size" to "未知大小",
++        "Previous clip" to "上一个",
++        "Next clip" to "下一个",
++        "Restart clip" to "重头播放",
++        "Loop playback" to "循环播放",
++        "Back 15 seconds" to "后退 15 秒",
++        "Forward 15 seconds" to "前进 15 秒",
++        "Playback position" to "播放进度",
++        "Show playback controls" to "显示播放控制",
++        "Hide playback controls" to "隐藏播放控制",
++        "Favorite clip" to "收藏",
++        "Add to favorites" to "添加到收藏",
++        "Remove from favorites" to "取消收藏",
++        "Show star rating" to "显示星级评分",
++        "Hide star rating" to "隐藏星级评分",
++        "Share clip" to "导出 / 分享",
++        "Share with other apps" to "分享到其他应用",
++        "Save to Photos" to "保存到相册",
++        "Saving to Photos…" to "正在保存到相册…",
++        "Waiting for Photos access…" to "等待相册权限…",
++        "Saving to Photos is unavailable." to "无法保存到相册。",
++        "Caching from camera" to "正在从相机缓存",
++        "Caching from camera…" to "正在从相机缓存…",
++        "Buffering from camera…" to "正在从相机缓冲…",
++        "Preparing…" to "准备中…",
++        "Preparing playback…" to "正在准备播放…",
++        "Preparing to share" to "正在准备导出",
++        "Exporting" to "正在导出",
++        "Uploading" to "正在上传",
++        "Failed" to "失败",
++        "Cancelled." to "已取消。",
++        "Expand delivery progress" to "展开导出进度",
++        "Delete clip from camera" to "从相机删除",
++        "Delete this clip from the camera?" to "确定从相机永久删除此文件？",
++        "Could not open that clip." to "无法打开该文件。",
++        "Could not cache that clip." to "无法缓存该文件。",
++        "Could not download that clip." to "无法下载该文件。",
++        "Could not delete that clip." to "无法删除该文件。",
++        "Could not list camera clips." to "无法读取相机文件列表。",
++        "Could not open the camera library." to "无法打开相机媒体库。",
++        "This clip is not cached on the phone." to "该文件尚未缓存到本机。",
++        "Check the connection" to "请检查连接",
++        "On the camera" to "在相机中",
++        "On this phone" to "在本机中",
++        "Conform preview" to "还原预览",
++        "CONFORM PREVIEW" to "还原预览",
++        "Close conform preview" to "关闭还原预览",
++        "Nothing in this tab to filter by." to "当前标签页暂无可筛选内容。",
++        "Operator Setup" to "应用设置",
++        "App Information" to "应用信息",
++        "App Version" to "应用版本",
++        "App behavior" to "应用行为",
++        "App-level behavior." to "应用级常规行为设置。",
++        "Display" to "显示",
++        "Theme" to "主题",
++        "Charcoal" to "炭黑",
++        "Units" to "单位",
++        "Orientation" to "屏幕方向",
++        "Auto-Rotate Feed" to "画面自动旋转",
++        "HDR display" to "HDR 显示",
++        "Reference Display" to "参考显示",
++        "Keep screen awake" to "保持屏幕常亮",
++        "Prevents auto-lock while this app is open. A monitor should stay lit." to "打开应用时禁止自动息屏，方便持续监看。",
++        "Haptics" to "触感反馈",
++        "Short confirmation pulses for switches, settings and controls." to "操作开关与控制按钮时提供轻微震动反馈。",
++        "Touch & safety" to "触控与防误触",
++        "Touch behavior and safety." to "触控操作与防误触保护。",
++        "Record confirmation" to "录制二次确认",
++        "Ask before starting or stopping recording to prevent mistaps." to "开始或停止录制前弹窗确认，防止误触。",
++        "Input & orientation" to "输入与方向",
++        "Gamepad" to "游戏手柄",
++        "Controller" to "控制器",
++        "Dead zone" to "死区",
++        "Direction" to "方向",
++        "Invert pan" to "反转水平方向",
++        "Invert tilt" to "反转俯仰方向",
++        "Joystick sensitivity" to "摇杆灵敏度",
++        "Response curve" to "响应曲线",
++        "Bluetooth Remote Shutter" to "蓝牙遥控快门",
++        "Remote shutter" to "遥控快门",
++        "Head Tracking (Experimental)" to "头部追踪（实验性）",
++        "Storage" to "存储与缓存",
++        "Local Media Cache" to "本地媒体缓存",
++        "Full Resolution Caching" to "原画质缓存",
++        "Clear Cache" to "清理缓存",
++        "Clearing…" to "正在清理…",
++        "Cache & accounts" to "缓存与账号",
++        "Local cache and integrations." to "本地缓存与第三方集成。",
++        "Sharing" to "导出与分享",
++        "Include metadata" to "保留元数据",
++        "Show option help" to "显示选项说明",
++        "System" to "系统",
++        "Project & Legal" to "项目与法律声明",
++        "Help & Feedback" to "帮助与反馈",
++        "Privacy" to "隐私政策",
++        "Open Privacy Policy" to "查看隐私政策",
++        "Terms" to "使用条款",
++        "Open Terms of Use" to "查看使用条款",
++        "Licenses" to "开源许可",
++        "Open Licenses" to "查看开源许可",
++        "Open NOTICE" to "查看 NOTICE 声明",
++        "Source Code" to "源代码",
++        "Open Source Code" to "查看源代码",
++        "Protocol Implementation" to "通信协议实现",
++        "Camera control speaks Insta360's protocol over Bluetooth and the camera's Wi-Fi. No Insta360 SDK is bundled or required." to "通过蓝牙与相机 Wi-Fi 直接使用 Insta360 协议通信，无需且未集成官方 SDK。",
++        "Apache 2.0 license, upstream attribution, and modification notices." to "Apache 2.0 开源协议、上游出处及修改说明。",
++        "Apache 2.0 and third-party notices." to "Apache 2.0 及第三方开源声明。",
++        "Attribution shipped with the app." to "随应用附带的开源署名声明。",
++        "Report a problem" to "反馈问题",
++        "Email support" to "邮件联系",
++        "Share Diagnostics" to "分享诊断信息",
++        "Save diagnostic report" to "保存诊断报告",
++        "Diagnostic options" to "诊断选项",
++        "Automatic error reports" to "自动错误报告",
++        "Enable automatic reports" to "启用自动报告",
++        "Reporting Privacy" to "报告隐私说明",
++        "Reporting privacy" to "报告隐私说明",
++        "What happened?" to "发生了什么问题？",
++        "Send report" to "发送报告",
++        "Include technical details" to "附带技术诊断详情",
++        "Technical details preview" to "技术详情预览",
++        "Add photos or screenshots" to "添加照片或截图",
++        "Photos or screenshots (optional)" to "照片或截图（可选）",
++        "Reply email (optional)" to "回复邮箱（可选）",
++        "Delete saved feed reports" to "删除已保存的诊断报告",
++        "Connection state and link behavior." to "连接状态与网络链路行为。",
++        "Live view buttons and chrome." to "实时监看按钮与界面元素。",
++        "Behavior for live-view tools." to "监看辅助工具的行为设置。",
++        "Dials and safety" to "拨轮与防误触",
++        "Image, Focus, and Audio controls." to "画面、对焦与音频控制。",
++        "What this app stores on this phone." to "本应用在设备上存储的数据说明。",
++        "No projects" to "暂无项目",
++        "Loading projects…" to "正在加载项目…",
++        "Select a project" to "选择项目",
++        "Create new project" to "新建项目",
++        "Project" to "项目",
++    )
++
++    private val zhHant: Map<String, String> = mapOf(
++        "OK" to "確定",
++        "On" to "開",
++        "Off" to "關",
++        "Auto" to "自動",
++        "Back" to "返回",
++        "Done" to "完成",
++        "Next" to "下一步",
++        "None" to "無",
++        "Open" to "開啟",
++        "Save" to "儲存",
++        "Saved" to "已儲存",
++        "Stop" to "停止",
++        "Start" to "開始",
++        "Play" to "播放",
++        "Pause" to "暫停",
++        "Mute" to "靜音",
++        "Unmute" to "取消靜音",
++        "Allow" to "允許",
++        "Accept" to "接受",
++        "Cancel" to "取消",
++        "Close" to "關閉",
++        "Clear" to "清除",
++        "Delete" to "刪除",
++        "Remove" to "移除",
++        "Rename" to "重新命名",
++        "Retry" to "重試",
++        "Try again" to "重試",
++        "Share" to "分享",
++        "SHARE" to "分享",
++        "Export" to "匯出",
++        "EXPORT" to "匯出",
++        "Upload" to "上傳",
++        "Filter" to "篩選",
++        "Connect" to "連線",
++        "Disconnect" to "中斷連線",
++        "Reconnect" to "重新連線",
++        "Continue" to "繼續",
++        "Discard" to "放棄",
++        "Collapse" to "收合",
++        "Not now" to "暫不",
++        "Turn on" to "開啟",
++        "Enabled" to "已啟用",
++        "Not set" to "未設定",
++        "Not selected" to "未選擇",
++        "Not configured" to "未設定",
++        "Selected" to "已選",
++        "Options" to "選項",
++        "Help" to "說明",
++        "Settings" to "設定",
++        "Open Settings" to "開啟設定",
++        "Reset to defaults" to "重設為預設值",
++        "Coming soon" to "即將推出",
++        "Coming soon." to "即將推出。",
++        "Sign in" to "登入",
++        "Log out" to "登出",
++        "Signed out" to "已登出",
++        "MORE ⌄" to "更多 ⌄",
++        "Pair" to "配對",
++        "Pairing…" to "正在配對…",
++        "Pair a camera" to "配對相機",
++        "Pair a new camera" to "配對新相機",
++        "Pair again" to "重新配對",
++        "Ready to pair" to "準備配對",
++        "Before you pair" to "配對前須知",
++        "BEFORE YOU CONNECT" to "連線前須知",
++        "Add camera" to "新增相機",
++        "Add setup" to "新增設定",
++        "Edit setup" to "編輯設定",
++        "Rename setup" to "重新命名設定",
++        "Setup options" to "設定選項",
++        "Your cameras" to "你的相機",
++        "Nearby cameras" to "附近的相機",
++        "Nearby devices" to "附近的裝置",
++        "NEARBY" to "附近",
++        "PAIRED" to "已配對",
++        "SAVED ON THIS PHONE" to "已儲存於本機",
++        "LAST USED" to "最近使用",
++        "IN USE" to "使用中",
++        "No cameras yet" to "尚無相機",
++        "No cameras saved yet" to "尚未儲存相機",
++        "Find your camera" to "尋找相機",
++        "Looking for cameras" to "正在搜尋相機",
++        "Looking for nearby cameras…" to "正在搜尋附近相機…",
++        "Scanning for cameras" to "正在掃描相機",
++        "Scanning for camera…" to "正在掃描相機…",
++        "Finishing camera scan…" to "正在完成相機掃描…",
++        "Still looking" to "仍在搜尋",
++        "Scan again" to "重新掃描",
++        "Camera within range" to "相機在範圍內",
++        "Nearby · ready to connect" to "在附近 · 可連線",
++        "Connected · password saved" to "已連線 · 已儲存密碼",
++        "Insta360 · nearby" to "Insta360 · 附近",
++        "Connecting" to "正在連線",
++        "Connecting…" to "正在連線…",
++        "Connecting (Bluetooth)…" to "正在透過藍牙連線…",
++        "Connected" to "已連線",
++        "Disconnected" to "已中斷連線",
++        "NOT CONNECTED" to "未連線",
++        "No camera connected" to "未連線相機",
++        "Camera connected" to "相機已連線",
++        "tap to reconnect" to "點一下重新連線",
++        "Remove camera" to "移除相機",
++        "Remove camera?" to "確定移除此相機？",
++        "Rename camera" to "重新命名相機",
++        "Pair a new camera to start monitoring." to "配對新相機以開始監看。",
++        "Turn the camera on and keep this phone nearby." to "請開啟相機並將其放在裝置附近。",
++        "Turn the Luna on and keep this phone nearby. It shows up by the last characters of its serial number." to "請開啟 Luna 相機並靠近本機，列表將顯示其序號末幾碼。",
++        "Before pairing, force quit the Insta360 app." to "配對前請先徹底關閉官方 Insta360 應用程式。",
++        "Close the Insta360 app on other phones so the camera is free" to "請關閉其他手機上的 Insta360 應用程式以釋放相機連線",
++        "Close the Insta360 app on every phone near the camera. Make sure the camera is on and activated, then move closer." to "請關閉附近所有手機上的 Insta360 應用程式，確認相機已開機啟用並靠近本機。",
++        "Approve on the camera" to "請在相機上確認",
++        "Approve on the camera screen" to "請在相機螢幕上點選允許",
++        "Tap Allow on the camera screen" to "請在相機螢幕上點選「允許」",
++        "Needs approval on the camera" to "需要在相機上授權",
++        "Nothing to type. Approve it on the camera" to "無需輸入密碼，直接在相機上確認即可",
++        "If the camera asks to allow this phone, tap Allow on its screen. First-time pairing can wait up to 90 seconds." to "若相機跳出授權提示，請點選螢幕上的「允許」。首次配對最多可能需要 90 秒。",
++        "Reading Wi-Fi credentials…" to "正在讀取相機 Wi-Fi 憑證…",
++        "Joining camera Wi-Fi…" to "正在連線相機 Wi-Fi…",
++        "Join camera Wi-Fi" to "連線相機 Wi-Fi",
++        "Opening datalink…" to "正在建立資料連線…",
++        "Opening the video link…" to "正在開啟圖傳連線…",
++        "Waiting for the camera" to "正在等待相機回應",
++        "Waiting for the camera network" to "正在等待相機網路",
++        "Waiting for picture" to "正在等待畫面",
++        "Waiting for preview" to "正在等待預覽",
++        "Monitoring opens when the picture is ready" to "畫面就緒後將自動進入監看",
++        "Wait here, we keep the Bluetooth link alive" to "請停留在此頁面以保持藍牙連線",
++        "Tap Join when Android asks to join the camera network" to "當系統彈窗詢問是否加入相機網路時，請點選「連線」",
++        "Android asks to join the camera network" to "系統將請求連線相機網路",
++        "We read the camera's Wi-Fi over Bluetooth, then join it for you." to "應用程式會透過藍牙讀取相機 Wi-Fi 資訊並自動為你連線。",
++        "Leave the camera on. It brings up its own 5 GHz Wi-Fi" to "請保持相機開機，它將開啟 5 GHz 熱點",
++        "In use by another device" to "已被其他裝置佔用",
++        "Not found. Power it on to reconnect" to "找不到相機，請開機後重試",
++        "The scan did not finish. Try Scan again." to "掃描未完成，請點選重新掃描。",
++        "Give this camera a name you'll recognize." to "幫這台相機取一個好記的名字。",
++        "Turn Bluetooth on" to "請開啟藍牙",
++        "Bluetooth" to "藍牙",
++        "Bluetooth link" to "藍牙連線",
++        "Bluetooth scan" to "藍牙掃描",
++        "Location" to "定位權限",
++        "Android 10 and 11 only find Bluetooth cameras while Location is on." to "Android 9–11 需要開啟定位服務才能掃描藍牙相機。",
++        "Connection" to "連線",
++        "Camera Wi-Fi" to "相機 Wi-Fi",
++        "Camera network" to "相機網路",
++        "Shared Wi-Fi" to "共享 Wi-Fi",
++        "Hotspot" to "個人熱點",
++        "HOTSPOT NAME" to "熱點名稱",
++        "Hotspot name" to "熱點名稱",
++        "HOTSPOT PASSWORD" to "熱點密碼",
++        "THIS PHONE’S HOTSPOT" to "本機熱點",
++        "THIS PHONE IS ON" to "本機目前網路",
++        "IN SETTINGS › HOTSPOT" to "在 系統設定 › 熱點 中查看",
++        "Hotspot is on" to "熱點已開啟",
++        "Turn on Hotspot" to "開啟熱點",
++        "Choose Wi-Fi" to "選擇 Wi-Fi",
++        "Choose hotspot" to "選擇熱點",
++        "Choose the network" to "選擇網路",
++        "Connect over Wi-Fi" to "透過 Wi-Fi 連線",
++        "Connect over Hotspot" to "透過熱點連線",
++        "Connect your cameras" to "連線你的相機",
++        "How should this camera connect?" to "此相機應如何連線？",
++        "How will your cameras connect?" to "相機將如何連線？",
++        "Network name" to "網路名稱",
++        "Password" to "密碼",
++        "Password saved" to "密碼已儲存",
++        "Show password" to "顯示密碼",
++        "Hide password" to "隱藏密碼",
++        "Other network" to "其他網路",
++        "Other network…" to "其他網路…",
++        "No networks found yet" to "尚未發現網路",
++        "The camera is looking for networks…" to "相機正在搜尋網路…",
++        "Turn the camera on to find networks" to "請開啟相機以搜尋網路",
++        "Switching networks…" to "正在切換網路…",
++        "Active link" to "目前連線",
++        "Video link" to "圖傳連線",
++        "Open video link" to "開啟圖傳",
++        "Current Transport" to "目前傳輸方式",
++        "Hop to internet" to "暫時切回網際網路",
++        "Open Multiview" to "開啟多機位監看",
++        "Exit Multiview" to "退出多機位",
++        "Multiview tools" to "多機位工具",
++        "All connected cameras" to "所有已連線相機",
++        "Watch a feed" to "觀看共享畫面",
++        "Joining shared feed…" to "正在加入共享畫面…",
++        "Best on the move" to "適合移動拍攝",
++        "Best for studios and several cameras" to "適合棚拍與多機位",
++        "Use the 2.4 GHz band" to "請使用 2.4 GHz 頻段",
++        "Live" to "即時",
++        "LIVE" to "即時",
++        "Live View" to "即時監看",
++        "Live view" to "即時監看",
++        "Live picture" to "即時畫面",
++        "Feed paused" to "畫面已暫停",
++        "Standby" to "待機",
++        "STBY" to "待機",
++        "Idle" to "閒置",
++        "WAIT" to "等待",
++        "HOLD" to "保持",
++        "STABLE" to "穩定",
++        "Stable" to "穩定",
++        "POOR" to "較差",
++        "Poor" to "較差",
++        "Record" to "錄影",
++        "Recording" to "錄影中",
++        "Capturing" to "拍攝中",
++        "Start recording" to "開始錄影",
++        "Stop recording" to "停止錄影",
++        "Stopping recording" to "正在停止錄影",
++        "Start recording?" to "確定開始錄影？",
++        "Stop recording?" to "確定停止錄影？",
++        "Record all" to "全部錄影",
++        "Stop all recording" to "停止全部錄影",
++        "Record on all cameras?" to "在所有相機上開始錄影？",
++        "Stop recording on all cameras?" to "停止所有相機的錄影？",
++        "Take photo" to "拍照",
++        "Photo" to "相片",
++        "Video" to "影片",
++        "Slow Motion" to "慢動作",
++        "Timelapse" to "縮時攝影",
++        "TimeShift" to "移動縮時",
++        "PureVideo" to "夜景錄影",
++        "Mode" to "模式",
++        "Format" to "格式",
++        "FORMAT" to "格式",
++        "Codec" to "編碼",
++        "Quality" to "畫質",
++        "Lens" to "鏡頭",
++        "Color" to "色彩",
++        "COLOUR" to "色彩",
++        "Look" to "風格",
++        "Choose look" to "選擇色彩風格",
++        "Standard" to "標準",
++        "Custom" to "自訂",
++        "Native" to "原生",
++        "Clean" to "純淨",
++        "Command" to "控制面板",
++        "Controls" to "控制",
++        "Camera" to "相機",
++        "Camera settings" to "相機設定",
++        "Camera monitor" to "相機監看",
++        "Camera battery" to "相機電量",
++        "Phone battery" to "本機電量",
++        "Batteries" to "電量",
++        "Auto exposure" to "自動曝光",
++        "Manual exposure" to "手動曝光",
++        "EV Meter" to "測光表",
++        "Metering Face" to "人臉測光",
++        "Metering Matrix" to "矩陣測光",
++        "Face priority" to "人臉優先",
++        "ND Suggestion" to "ND 濾鏡建議",
++        "Gimbal" to "雲台",
++        "Gimbal Stick" to "雲台搖桿",
++        "Gimbal joystick" to "雲台搖桿",
++        "On-screen joystick" to "螢幕虛擬搖桿",
++        "Deep Track" to "深度追蹤",
++        "Stop subject tracking" to "停止目標追蹤",
++        "Recenter focus" to "重設對焦點",
++        "Roll Lock" to "橫滾鎖定",
++        "Close zoom" to "關閉變焦",
++        "Close camera control" to "關閉相機控制",
++        "Close monitoring" to "關閉監看",
++        "Edit view" to "編輯介面",
++        "Change display mode" to "切換顯示模式",
++        "DISP 1 · Live" to "顯示 1 · 即時",
++        "DISP 1 live" to "顯示 1 即時",
++        "DISP 2 · Clean" to "顯示 2 · 純淨",
++        "DISP 2 clean" to "顯示 2 純淨",
++        "DISP 3 · Command" to "顯示 3 · 控制台",
++        "Fit feed in frame" to "畫面適應螢幕",
++        "Fill frame with feed" to "畫面填滿螢幕",
++        "FIT" to "適應",
++        "FILL" to "填滿",
++        "WIDE" to "廣角",
++        "TELE" to "長焦",
++        "ZOOM" to "變焦",
++        "FOCUS" to "對焦",
++        "IRIS" to "光圈",
++        "ASSIST" to "輔助",
++        "View Assist" to "監看輔助",
++        "view assists" to "監看輔助",
++        "Scopes & overlays" to "示波器與輔助線",
++        "Peaking" to "峰值對焦",
++        "PEAK" to "峰值",
++        "Zebra" to "斑馬紋",
++        "False Color" to "偽色",
++        "Waveform" to "波形圖",
++        "WAVE" to "波形",
++        "Histogram" to "直方圖",
++        "Histo" to "直方圖",
++        "Vectorscope" to "向量示波器",
++        "VECTOR" to "向量",
++        "Parade" to "分量圖",
++        "PARADE" to "分量",
++        "RGB Parade" to "RGB 分量圖",
++        "Traffic Lights" to "曝光警示燈",
++        "Audio Levels" to "音訊電平",
++        "Guides" to "輔助線",
++        "GUIDE LINES" to "輔助線",
++        "Grid" to "格線",
++        "GRID" to "格線",
++        "Show Grid" to "顯示格線",
++        "Thirds" to "三分線",
++        "Phi Grid" to "黃金分割線",
++        "Diagonal" to "對角線",
++        "Crosshair" to "中心十字線",
++        "Level" to "水平儀",
++        "Horizon" to "地平線",
++        "Mirror" to "鏡像",
++        "MIRROR" to "鏡像",
++        "Horizontal" to "水平",
++        "Vertical" to "垂直",
++        "Anamorphic Desqueeze" to "變形寬銀幕還原",
++        "DESQ" to "變形",
++        "DE-SQ" to "變形",
++        "Ratio" to "比例",
++        "Custom ratio" to "自訂比例",
++        "Scale" to "縮放",
++        "Brightness" to "亮度",
++        "Threshold" to "閾值",
++        "Sensitivity" to "靈敏度",
++        "Highlight" to "高光",
++        "Midtone" to "中間調",
++        "Middle gray" to "中灰",
++        "Safe clip" to "安全裁切",
++        "Safe crush" to "暗部保護",
++        "Crush/Clip Compensation" to "高光/暗部補償",
++        "Mask outside frame" to "遮罩畫框外區域",
++        "Show dB values" to "顯示 dB 數值",
++        "Red" to "紅色",
++        "Green" to "綠色",
++        "Blue" to "藍色",
++        "Cyan" to "青色",
++        "Amber" to "琥珀色",
++        "White" to "白色",
++        "Small" to "小",
++        "Medium" to "中",
++        "Large" to "大",
++        "AF Box" to "對焦框",
++        "Face Box" to "人臉框",
++        "Status Bar" to "狀態列",
++        "Tool Bar" to "工具列",
++        "Zoom Chip" to "變焦標籤",
++        "Lock Button" to "鎖定按鈕",
++        "Timecode" to "時間碼",
++        "Shown" to "顯示",
++        "Hidden" to "隱藏",
++        "Media" to "相簿",
++        "Media library" to "相機媒體庫",
++        "Back to media" to "返回媒體庫",
++        "Grid view" to "格狀檢視",
++        "List view" to "清單檢視",
++        "Sort clips" to "排序",
++        "Filter library" to "篩選媒體",
++        "Clear all filters" to "清除所有篩選",
++        "Select clip" to "選擇檔案",
++        "Deselect clip" to "取消選擇",
++        "Toggle selection" to "切換選取",
++        "Nothing selected yet" to "尚未選擇檔案",
++        "Select at least one clip." to "請至少選擇一個檔案。",
++        "CLIP INFO" to "檔案資訊",
++        "Clip information" to "檔案資訊",
++        "Close clip information" to "關閉檔案資訊",
++        "Filename" to "檔案名稱",
++        "File" to "檔案",
++        "Size" to "大小",
++        "SIZE" to "大小",
++        "DATE" to "日期",
++        "Duration" to "時長",
++        "unknown date" to "未知日期",
++        "unknown size" to "未知大小",
++        "Previous clip" to "上一個",
++        "Next clip" to "下一個",
++        "Restart clip" to "重新播放",
++        "Loop playback" to "循環播放",
++        "Back 15 seconds" to "倒退 15 秒",
++        "Forward 15 seconds" to "快轉 15 秒",
++        "Playback position" to "播放進度",
++        "Show playback controls" to "顯示播放控制",
++        "Hide playback controls" to "隱藏播放控制",
++        "Favorite clip" to "收藏",
++        "Add to favorites" to "加入收藏",
++        "Remove from favorites" to "移除收藏",
++        "Show star rating" to "顯示星級評分",
++        "Hide star rating" to "隱藏星級評分",
++        "Share clip" to "匯出 / 分享",
++        "Share with other apps" to "分享至其他應用程式",
++        "Save to Photos" to "儲存至相簿",
++        "Saving to Photos…" to "正在儲存至相簿…",
++        "Waiting for Photos access…" to "等待相簿權限…",
++        "Saving to Photos is unavailable." to "無法儲存至相簿。",
++        "Caching from camera" to "正在從相機快取",
++        "Caching from camera…" to "正在從相機快取…",
++        "Buffering from camera…" to "正在從相機緩衝…",
++        "Preparing…" to "準備中…",
++        "Preparing playback…" to "正在準備播放…",
++        "Preparing to share" to "正在準備匯出",
++        "Exporting" to "正在匯出",
++        "Uploading" to "正在上傳",
++        "Failed" to "失敗",
++        "Cancelled." to "已取消。",
++        "Expand delivery progress" to "展開匯出進度",
++        "Delete clip from camera" to "從相機刪除",
++        "Delete this clip from the camera?" to "確定從相機永久刪除此檔案？",
++        "Could not open that clip." to "無法開啟該檔案。",
++        "Could not cache that clip." to "無法快取該檔案。",
++        "Could not download that clip." to "無法下載該檔案。",
++        "Could not delete that clip." to "無法刪除該檔案。",
++        "Could not list camera clips." to "無法讀取相機檔案清單。",
++        "Could not open the camera library." to "無法開啟相機媒體庫。",
++        "This clip is not cached on the phone." to "該檔案尚未快取至本機。",
++        "Check the connection" to "請檢查連線",
++        "On the camera" to "在相機中",
++        "On this phone" to "在本機中",
++        "Conform preview" to "還原預覽",
++        "CONFORM PREVIEW" to "還原預覽",
++        "Close conform preview" to "關閉還原預覽",
++        "Nothing in this tab to filter by." to "目前分頁尚無可篩選內容。",
++        "Operator Setup" to "應用程式設定",
++        "App Information" to "應用程式資訊",
++        "App Version" to "應用程式版本",
++        "App behavior" to "應用程式行為",
++        "App-level behavior." to "應用程式層級一般行為設定。",
++        "Display" to "顯示",
++        "Theme" to "主題",
++        "Charcoal" to "炭黑",
++        "Units" to "單位",
++        "Orientation" to "螢幕方向",
++        "Auto-Rotate Feed" to "畫面自動旋轉",
++        "HDR display" to "HDR 顯示",
++        "Reference Display" to "參考顯示",
++        "Keep screen awake" to "保持螢幕恆亮",
++        "Prevents auto-lock while this app is open. A monitor should stay lit." to "開啟應用程式時防止自動休眠，方便持續監看。",
++        "Haptics" to "觸覺回饋",
++        "Short confirmation pulses for switches, settings and controls." to "操作開關與控制按鈕時提供輕微震動回饋。",
++        "Touch & safety" to "觸控與防誤觸",
++        "Touch behavior and safety." to "觸控操作與防誤觸保護。",
++        "Record confirmation" to "錄影二次確認",
++        "Ask before starting or stopping recording to prevent mistaps." to "開始或停止錄影前彈窗確認，防止誤觸。",
++        "Input & orientation" to "輸入與方向",
++        "Gamepad" to "遊戲手把",
++        "Controller" to "控制器",
++        "Dead zone" to "死區",
++        "Direction" to "方向",
++        "Invert pan" to "反轉水平方向",
++        "Invert tilt" to "反轉俯仰方向",
++        "Joystick sensitivity" to "搖桿靈敏度",
++        "Response curve" to "響應曲線",
++        "Bluetooth Remote Shutter" to "藍牙遙控快門",
++        "Remote shutter" to "遙控快門",
++        "Head Tracking (Experimental)" to "頭部追蹤（實驗性）",
++        "Storage" to "儲存空間與快取",
++        "Local Media Cache" to "本機媒體快取",
++        "Full Resolution Caching" to "原畫質快取",
++        "Clear Cache" to "清除快取",
++        "Clearing…" to "正在清除…",
++        "Cache & accounts" to "快取與帳號",
++        "Local cache and integrations." to "本機快取與第三方整合。",
++        "Sharing" to "匯出與分享",
++        "Include metadata" to "保留中繼資料",
++        "Show option help" to "顯示選項說明",
++        "System" to "系統",
++        "Project & Legal" to "專案與法律聲明",
++        "Help & Feedback" to "說明與回饋",
++        "Privacy" to "隱私權政策",
++        "Open Privacy Policy" to "檢視隱私權政策",
++        "Terms" to "使用條款",
++        "Open Terms of Use" to "檢視使用條款",
++        "Licenses" to "開源授權",
++        "Open Licenses" to "檢視開源授權",
++        "Open NOTICE" to "檢視 NOTICE 聲明",
++        "Source Code" to "原始碼",
++        "Open Source Code" to "檢視原始碼",
++        "Protocol Implementation" to "通訊協定實作",
++        "Camera control speaks Insta360's protocol over Bluetooth and the camera's Wi-Fi. No Insta360 SDK is bundled or required." to "透過藍牙與相機 Wi-Fi 直接使用 Insta360 協定通訊，無需且未整合官方 SDK。",
++        "Apache 2.0 license, upstream attribution, and modification notices." to "Apache 2.0 開源授權、上游出處及修改說明。",
++        "Apache 2.0 and third-party notices." to "Apache 2.0 及第三方開源聲明。",
++        "Attribution shipped with the app." to "隨應用程式附帶的開源署名聲明。",
++        "Report a problem" to "回報問題",
++        "Email support" to "郵件聯絡",
++        "Share Diagnostics" to "分享診斷資訊",
++        "Save diagnostic report" to "儲存診斷報告",
++        "Diagnostic options" to "診斷選項",
++        "Automatic error reports" to "自動錯誤回報",
++        "Enable automatic reports" to "啟用自動回報",
++        "Reporting Privacy" to "回報隱私說明",
++        "Reporting privacy" to "回報隱私說明",
++        "What happened?" to "發生了什麼問題？",
++        "Send report" to "傳送回報",
++        "Include technical details" to "附帶技術診斷詳情",
++        "Technical details preview" to "技術詳情預覽",
++        "Add photos or screenshots" to "新增相片或截圖",
++        "Photos or screenshots (optional)" to "相片或截圖（選填）",
++        "Reply email (optional)" to "回覆信箱（選填）",
++        "Delete saved feed reports" to "刪除已儲存的診斷報告",
++        "Connection state and link behavior." to "連線狀態與網路連線行為。",
++        "Live view buttons and chrome." to "即時監看按鈕與介面元素。",
++        "Behavior for live-view tools." to "監看輔助工具的行為設定。",
++        "Dials and safety" to "撥輪與防誤觸",
++        "Image, Focus, and Audio controls." to "畫面、對焦與音訊控制。",
++        "What this app stores on this phone." to "本應用程式在裝置上儲存的資料說明。",
++        "No projects" to "尚無專案",
++        "Loading projects…" to "正在載入專案…",
++        "Select a project" to "選擇專案",
++        "Create new project" to "建立新專案",
++        "Project" to "專案",
++    )
++}
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/i18n/LocalizedText.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/i18n/LocalizedText.kt
+new file mode 100644
+index 0000000..ebf4aa2
+--- /dev/null
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/i18n/LocalizedText.kt
+@@ -0,0 +1,106 @@
++package com.opencapture.monitorui.i18n
++
++import androidx.compose.foundation.text.InlineTextContent
++import androidx.compose.foundation.text.TextAutoSize
++import androidx.compose.material3.LocalTextStyle
++import androidx.compose.runtime.Composable
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.graphics.Color
++import androidx.compose.ui.text.AnnotatedString
++import androidx.compose.ui.text.TextLayoutResult
++import androidx.compose.ui.text.TextStyle
++import androidx.compose.ui.text.font.FontFamily
++import androidx.compose.ui.text.font.FontStyle
++import androidx.compose.ui.text.font.FontWeight
++import androidx.compose.ui.text.style.TextAlign
++import androidx.compose.ui.text.style.TextDecoration
++import androidx.compose.ui.text.style.TextOverflow
++import androidx.compose.ui.unit.TextUnit
++
++@Composable
++public fun Text(
++    text: String,
++    modifier: Modifier = Modifier,
++    color: Color = Color.Unspecified,
++    autoSize: TextAutoSize? = null,
++    fontSize: TextUnit = TextUnit.Unspecified,
++    fontStyle: FontStyle? = null,
++    fontWeight: FontWeight? = null,
++    fontFamily: FontFamily? = null,
++    letterSpacing: TextUnit = TextUnit.Unspecified,
++    textDecoration: TextDecoration? = null,
++    textAlign: TextAlign? = null,
++    lineHeight: TextUnit = TextUnit.Unspecified,
++    overflow: TextOverflow = TextOverflow.Clip,
++    softWrap: Boolean = true,
++    maxLines: Int = Int.MAX_VALUE,
++    minLines: Int = 1,
++    onTextLayout: ((TextLayoutResult) -> Unit)? = null,
++    style: TextStyle = LocalTextStyle.current,
++) {
++    androidx.compose.material3.Text(
++        text = I18n.tr(text),
++        modifier = modifier,
++        color = color,
++        autoSize = autoSize,
++        fontSize = fontSize,
++        fontStyle = fontStyle,
++        fontWeight = fontWeight,
++        fontFamily = fontFamily,
++        letterSpacing = letterSpacing,
++        textDecoration = textDecoration,
++        textAlign = textAlign,
++        lineHeight = lineHeight,
++        overflow = overflow,
++        softWrap = softWrap,
++        maxLines = maxLines,
++        minLines = minLines,
++        onTextLayout = onTextLayout,
++        style = style,
++    )
++}
++
++@Composable
++public fun Text(
++    text: AnnotatedString,
++    modifier: Modifier = Modifier,
++    color: Color = Color.Unspecified,
++    autoSize: TextAutoSize? = null,
++    fontSize: TextUnit = TextUnit.Unspecified,
++    fontStyle: FontStyle? = null,
++    fontWeight: FontWeight? = null,
++    fontFamily: FontFamily? = null,
++    letterSpacing: TextUnit = TextUnit.Unspecified,
++    textDecoration: TextDecoration? = null,
++    textAlign: TextAlign? = null,
++    lineHeight: TextUnit = TextUnit.Unspecified,
++    overflow: TextOverflow = TextOverflow.Clip,
++    softWrap: Boolean = true,
++    maxLines: Int = Int.MAX_VALUE,
++    minLines: Int = 1,
++    inlineContent: Map<String, InlineTextContent> = mapOf(),
++    onTextLayout: (TextLayoutResult) -> Unit = {},
++    style: TextStyle = LocalTextStyle.current,
++) {
++    androidx.compose.material3.Text(
++        text = text,
++        modifier = modifier,
++        color = color,
++        autoSize = autoSize,
++        fontSize = fontSize,
++        fontStyle = fontStyle,
++        fontWeight = fontWeight,
++        fontFamily = fontFamily,
++        letterSpacing = letterSpacing,
++        textDecoration = textDecoration,
++        textAlign = textAlign,
++        lineHeight = lineHeight,
++        overflow = overflow,
++        softWrap = softWrap,
++        maxLines = maxLines,
++        minLines = minLines,
++        inlineContent = inlineContent,
++        onTextLayout = onTextLayout,
++        style = style,
++    )
++}
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorAccountSettings.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorAccountSettings.kt
+index 01b3676..6c0672d 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorAccountSettings.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorAccountSettings.kt
+@@ -2,7 +2,7 @@ package com.opencapture.monitorui.settings
+ 
+ import androidx.compose.foundation.layout.size
+ import androidx.compose.material3.CircularProgressIndicator
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.unit.dp
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorDisplaySettings.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorDisplaySettings.kt
+index ed0f86c..75d95e1 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorDisplaySettings.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorDisplaySettings.kt
+@@ -21,7 +21,7 @@ import androidx.compose.foundation.layout.size
+ import androidx.compose.foundation.layout.width
+ import androidx.compose.foundation.shape.CircleShape
+ import androidx.compose.foundation.shape.RoundedCornerShape
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.LaunchedEffect
+ import androidx.compose.runtime.getValue
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorInputOrientationSettings.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorInputOrientationSettings.kt
+index 9e5c7a6..1555dff 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorInputOrientationSettings.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorInputOrientationSettings.kt
+@@ -1,7 +1,7 @@
+ package com.opencapture.monitorui.settings
+ 
+ import androidx.compose.foundation.layout.padding
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.unit.dp
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorLinkHealthScale.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorLinkHealthScale.kt
+index a7ac677..980562c 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorLinkHealthScale.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorLinkHealthScale.kt
+@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.layout.size
+ import androidx.compose.foundation.shape.CircleShape
+ import androidx.compose.foundation.shape.RoundedCornerShape
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorSettingsControls.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorSettingsControls.kt
+index a717944..726df12 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorSettingsControls.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorSettingsControls.kt
+@@ -21,7 +21,7 @@ import androidx.compose.foundation.layout.size
+ import androidx.compose.foundation.layout.width
+ import androidx.compose.foundation.shape.CircleShape
+ import androidx.compose.foundation.shape.RoundedCornerShape
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.getValue
+ import androidx.compose.runtime.mutableStateOf
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorSettingsInputs.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorSettingsInputs.kt
+index e761db5..24d934c 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorSettingsInputs.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorSettingsInputs.kt
+@@ -22,7 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
+ import androidx.compose.foundation.text.BasicTextField
+ import androidx.compose.foundation.text.KeyboardActions
+ import androidx.compose.foundation.text.KeyboardOptions
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.material3.minimumInteractiveComponentSize
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.LaunchedEffect
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorSettingsPage.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorSettingsPage.kt
+index b8e266a..ee97278 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorSettingsPage.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorSettingsPage.kt
+@@ -21,7 +21,7 @@ import androidx.compose.foundation.rememberScrollState
+ import androidx.compose.foundation.shape.CircleShape
+ import androidx.compose.foundation.shape.RoundedCornerShape
+ import androidx.compose.foundation.verticalScroll
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.CompositionLocalProvider
+ import androidx.compose.runtime.getValue
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorSettingsTuningControls.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorSettingsTuningControls.kt
+index 1c439e4..4fffd63 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorSettingsTuningControls.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorSettingsTuningControls.kt
+@@ -12,7 +12,7 @@ import androidx.compose.foundation.selection.selectable
+ import androidx.compose.foundation.selection.selectableGroup
+ import androidx.compose.foundation.shape.CircleShape
+ import androidx.compose.foundation.shape.RoundedCornerShape
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.*
+ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorViewAssistSettings.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorViewAssistSettings.kt
+index b08f524..50ef93b 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorViewAssistSettings.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/settings/MonitorViewAssistSettings.kt
+@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.Column
+ import androidx.compose.foundation.layout.Row
+ import androidx.compose.foundation.layout.fillMaxWidth
+ import androidx.compose.foundation.layout.padding
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.key
+ import androidx.compose.ui.Alignment
+diff --git a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/wrist/MonitorWristScreen.kt b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/wrist/MonitorWristScreen.kt
+index 6be60ce..a70e78e 100644
+--- a/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/wrist/MonitorWristScreen.kt
++++ b/Android/monitor-ui/src/main/kotlin/com/opencapture/monitorui/wrist/MonitorWristScreen.kt
+@@ -60,7 +60,7 @@ import androidx.compose.ui.text.style.TextAlign
+ import androidx.compose.ui.unit.dp
+ import androidx.compose.ui.unit.sp
+ 
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ 
+ /** Complete wrist geometry, tally, command feedback and input over truthful source facts. */
+ @Composable
 diff --git a/Android/native-runtime/build.gradle.kts b/Android/native-runtime/build.gradle.kts
 index 84b3559..81beaf9 100644
 --- a/Android/native-runtime/build.gradle.kts

@@ -142,6 +142,19 @@ index ec967db..75ccefe 100644
  
  OpenCapture is the data controller. Privacy or deletion requests: support@opencapture.org.
  
+diff --git a/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/MainActivity.kt b/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/MainActivity.kt
+index 0b83816..b5dfa26 100644
+--- a/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/MainActivity.kt
++++ b/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/MainActivity.kt
+@@ -38,7 +38,7 @@ import androidx.compose.foundation.background
+ import androidx.compose.foundation.layout.Box
+ import androidx.compose.foundation.layout.fillMaxSize
+ import androidx.compose.foundation.layout.padding
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.CompositionLocalProvider
+ import androidx.compose.runtime.LaunchedEffect
 diff --git a/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/MonitorConfiguration.kt b/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/MonitorConfiguration.kt
 index 034535d..16d0248 100644
 --- a/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/MonitorConfiguration.kt
@@ -310,6 +323,19 @@ index 3c4cff3..d9f6c1a 100644
  
  /** Captured canonical original IO only; the app-scoped coordinator owns every run. */
  @Composable
+diff --git a/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/media/MediaPlaybackScreens.kt b/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/media/MediaPlaybackScreens.kt
+index 573080c..262f4dd 100644
+--- a/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/media/MediaPlaybackScreens.kt
++++ b/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/media/MediaPlaybackScreens.kt
+@@ -46,7 +46,7 @@ import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.layout.size
+ import androidx.compose.foundation.layout.width
+ import androidx.compose.material3.CircularProgressIndicator
+-import androidx.compose.material3.Text
++import com.opencapture.monitorui.i18n.Text
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.CompositionLocalProvider
+ import androidx.compose.runtime.DisposableEffect
 diff --git a/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/media/MediaTransfer.kt b/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/media/MediaTransfer.kt
 index f7ba5e8..0c8e28b 100644
 --- a/Apps/Android/monitor/src/main/kotlin/com/opencapture/openinstacine/monitor/media/MediaTransfer.kt
