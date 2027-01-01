@@ -31,7 +31,7 @@ struct SettingsRootView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        MonitorOperatorSettingsScreen(shell: model.shell, brand: "OpenInstaCine",
+        MonitorOperatorSettingsScreen(shell: model.shell, brand: "iLykInsta",
             preferences: OperatorPrefs.common, display: OperatorPrefs.display, assist: model.assist,
             library: model.session.mediaLibrary, operatorSession: model.operatorSession,
             configuration: configuration)
@@ -40,7 +40,7 @@ struct SettingsRootView: View {
     private var configuration: MonitorOperatorSettingsConfiguration<MonitorLUTLooks> {
         let transfer = model.monitorTransfer ?? model.monitorColorMode.map(MonitorTransfer.init) ?? .rec709
         return .init(safeArea: safeArea, phase: model.session.phase.label, isLive: model.isLive,
-            sharingSubtitle: MonitorSettingsCopy.sharingSubtitle(app: "OpenInstaCine"),
+            sharingSubtitle: MonitorSettingsCopy.sharingSubtitle(app: "iLykInsta"),
             close: {
                 model.settingsAccount.retire()
                 model.settingsSupport.retire()
@@ -73,7 +73,7 @@ struct SettingsRootView: View {
             support: support,
             information: .init(theme: "Charcoal", protocolName: "Insta360 / BLE + Wi-Fi", version: Self.appVersionText,
                 themeHelp: SettingsHelpCopy.themeHelp, protocolHelp: "Camera control speaks Insta360's protocol over Bluetooth and the camera's Wi-Fi. No Insta360 SDK is bundled or required.",
-                versionHelp: MonitorSettingsCopy.versionHelp(app: "OpenInstaCine")))
+                versionHelp: "iLykInsta — iOS build by iLyk (www.iLyk.top · github@iLyktop). Based on OpenInstaCine (Apache 2.0) by Erik Sutton: https://github.com/erik-sutton95/OpenInstaCine"))
     }
 
     private func feedback() { OperatorSettingsHaptics.selection(enabled: model.hapticsEnabled) }
@@ -151,7 +151,7 @@ struct SettingsRootView: View {
         .init(consent: Binding(get: { AppDiagnostics.reporting.isOptedIn }, set: AppDiagnostics.reporting.setConsent),
             available: AppDiagnostics.reporting.isAvailable, automaticHelp: MonitorSettingsCopy.automaticReports,
             unavailableHelp: MonitorSettingsCopy.automaticReportsUnavailable,
-            sourceHelp: MonitorSettingsCopy.sourceHelp(app: "OpenInstaCine"), termsHelp: MonitorSettingsCopy.termsHelp(app: "OpenInstaCine"),
+            sourceHelp: MonitorSettingsCopy.sourceHelp(app: "iLykInsta"), termsHelp: MonitorSettingsCopy.termsHelp(app: "iLykInsta"),
             model: model.settingsSupport, actions: model.settingsSupportActions, links: [], privacy: nil,
             source: browserDestination("settings.source", "Source Code", OpenInstaCineLinks.source),
             terms: browserDestination("settings.terms", "Terms of Use", OpenInstaCineLinks.terms),
@@ -165,7 +165,7 @@ struct SettingsRootView: View {
     private func browserDestination(_ id: String, _ title: String, _ url: URL?) -> MonitorSettingsBrowserDestination? {
         url.map {
             .init(id: id, title: title, url: $0,
-                confirmationMessage: MonitorSettingsCopy.browserConfirmation(title: title, app: "OpenInstaCine"))
+                confirmationMessage: MonitorSettingsCopy.browserConfirmation(title: title, app: "iLykInsta"))
         }
     }
     static var appVersionText: String { MonitorSettingsAppInformation.version() }
