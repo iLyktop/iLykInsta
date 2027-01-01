@@ -100,8 +100,11 @@ final class AppModel {
         #else
             // One hotspot owner for this backend's lifetime. Luna keeps waiting for a pending
             // native join after its own 35 s timeout (the system Join alert may still be up).
-            LunaCameraBackend(configuration: lunaConfiguration, mediaIO: LunaNativeMediaIO(),
-                hotspot: CameraHotspotSystem(cancellation: .awaitNativeCompletion).host)
+            // On Free Apple ID installs (without HotspotConfiguration), transparently falls back
+            // to the manual Wi-Fi join overlay while keeping full BLE + TCP live streaming.
+            let nativeHotspot = CameraHotspotSystem(cancellation: .awaitNativeCompletion).host
+            return LunaCameraBackend(configuration: lunaConfiguration, mediaIO: LunaNativeMediaIO(),
+                hotspot: ManualWiFiPromptState.shared.makeAdaptiveHost(native: nativeHotspot))
         #endif
     }
 
@@ -862,6 +865,9 @@ struct AppRoot: View {
                     }
                     .zIndex(90)
             }
+
+            ManualWiFiJoinOverlay()
+                .zIndex(110)
         }
         .environment(model)
         #if DEBUG && targetEnvironment(simulator)

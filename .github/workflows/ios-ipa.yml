@@ -30,7 +30,7 @@ on:
           - Release
           - Debug
       create_release:
-        description: 'Publish built IPA to GitHub Releases'
+        description: 'Publish built IPAs to GitHub Releases'
         required: false
         default: false
         type: boolean
@@ -44,7 +44,7 @@ concurrency:
 
 jobs:
   build-ipa:
-    name: Build Unsigned iOS IPA (arm64)
+    name: Build Unsigned iOS IPAs (arm64)
     runs-on: macos-latest
     timeout-minutes: 45
     steps:
@@ -109,6 +109,7 @@ jobs:
           if [ -z "$version" ] && [ "${GITHUB_REF_TYPE:-}" = "tag" ]; then
             version="${GITHUB_REF_NAME#ios-}"
             version="${version#v}"
+            version="${version%-ios*}"
           fi
           if [ -z "$version" ]; then
             version="$(awk -F '=' '/^MARKETING_VERSION/ { gsub(/[[:space:]]/, "", $2); print $2; exit }' ios/Config/Version.xcconfig)"
@@ -144,7 +145,7 @@ jobs:
             DEVELOPMENT_TEAM="" \
             build
 
-      - name: Package IPA for self-signing
+      - name: Package dual IPAs (Paid Cert / TrollStore + Free Apple ID)
         id: package
         env:
           VERSION: ${{ steps.meta.outputs.version }}
@@ -158,48 +159,63 @@ jobs:
             exit 1
           fi
 
-          STAGE_DIR="$RUNNER_TEMP/ipa-stage"
-          rm -rf "$STAGE_DIR"
-          mkdir -p "$STAGE_DIR/Payload"
-          cp -R "$APP_PATH" "$STAGE_DIR/Payload/iLykInsta.app"
-
-          # Ensure no nested Watch app is packaged (prevents multi-App-ID sideload errors).
-          rm -rf "$STAGE_DIR/Payload/iLykInsta.app/Watch"
-
-          # Ad-hoc sign embedded frameworks and the app with HotspotConfiguration + wifi-info
-          # entitlements so re-signing tools (ESign/轻松签, Sideloadly, zsign, TrollStore, etc.)
-          # preserve the required capabilities when replacing the signature with a paid cert.
-          if [ -d "$STAGE_DIR/Payload/iLykInsta.app/Frameworks" ]; then
-            find "$STAGE_DIR/Payload/iLykInsta.app/Frameworks" -maxdepth 2 \( -name "*.framework" -o -name "*.dylib" \) -print0 | while IFS= read -r -d '' fw; do
-              codesign --force --sign - "$fw"
-            done
-          fi
-
-          codesign --force --sign - \
-            --entitlements ios/OpenInstaCine/OpenInstaCine.entitlements \
-            --generate-entitlement-der \
-            "$STAGE_DIR/Payload/iLykInsta.app"
-
-          echo "=== Bundle Info.plist ==="
-          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$STAGE_DIR/Payload/iLykInsta.app/Info.plist"
-          /usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$STAGE_DIR/Payload/iLykInsta.app/Info.plist"
-          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$STAGE_DIR/Payload/iLykInsta.app/Info.plist"
-          /usr/libexec/PlistBuddy -c "Print :MinimumOSVersion" "$STAGE_DIR/Payload/iLykInsta.app/Info.plist"
-
-          echo "=== Embedded Entitlements ==="
-          codesign -d --entitlements :- "$STAGE_DIR/Payload/iLykInsta.app"
-
           mkdir -p dist
-          IPA_NAME="iLykInsta-${VERSION}-ios-unsigned.ipa"
-          (cd "$STAGE_DIR" && zip -r -y "$GITHUB_WORKSPACE/dist/$IPA_NAME" Payload >/dev/null)
-          shasum -a 256 "dist/$IPA_NAME" > "dist/${IPA_NAME}.sha256"
-          ls -lh "dist/$IPA_NAME"
-          cat "dist/${IPA_NAME}.sha256"
 
-          echo "ipa_name=$IPA_NAME" >> "$GITHUB_OUTPUT"
-          echo "ipa_path=dist/$IPA_NAME" >> "$GITHUB_OUTPUT"
+          package_variant() {
+            local variant="$1"
+            local entitlements="$2"
+            local ipa_name="$3"
+            local manual_only="$4"
 
-      - name: Upload IPA artifact
+            local stage_dir="$RUNNER_TEMP/ipa-stage-${variant}"
+            rm -rf "$stage_dir"
+            mkdir -p "$stage_dir/Payload"
+            cp -R "$APP_PATH" "$stage_dir/Payload/iLykInsta.app"
+
+            # Ensure no nested Watch app is packaged (prevents multi-App-ID sideload errors).
+            rm -rf "$stage_dir/Payload/iLykInsta.app/Watch"
+
+            if [ "$manual_only" = "true" ]; then
+              /usr/libexec/PlistBuddy -c "Delete :ILykManualWiFiFallbackOnly" "$stage_dir/Payload/iLykInsta.app/Info.plist" 2>/dev/null || true
+              /usr/libexec/PlistBuddy -c "Add :ILykManualWiFiFallbackOnly bool true" "$stage_dir/Payload/iLykInsta.app/Info.plist"
+            fi
+
+            if [ -d "$stage_dir/Payload/iLykInsta.app/Frameworks" ]; then
+              find "$stage_dir/Payload/iLykInsta.app/Frameworks" -maxdepth 2 \( -name "*.framework" -o -name "*.dylib" \) -print0 | while IFS= read -r -d '' fw; do
+                codesign --force --sign - "$fw"
+              done
+            fi
+
+            codesign --force --sign - \
+              --entitlements "$entitlements" \
+              --generate-entitlement-der \
+              "$stage_dir/Payload/iLykInsta.app"
+
+            echo "=== [${variant}] Bundle Info.plist ==="
+            /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$stage_dir/Payload/iLykInsta.app/Info.plist"
+            /usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$stage_dir/Payload/iLykInsta.app/Info.plist"
+            /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$stage_dir/Payload/iLykInsta.app/Info.plist"
+            /usr/libexec/PlistBuddy -c "Print :MinimumOSVersion" "$stage_dir/Payload/iLykInsta.app/Info.plist"
+
+            echo "=== [${variant}] Embedded Entitlements ==="
+            codesign -d --entitlements - --xml "$stage_dir/Payload/iLykInsta.app"
+
+            (cd "$stage_dir" && zip -r -y "$GITHUB_WORKSPACE/dist/$ipa_name" Payload >/dev/null)
+            shasum -a 256 "dist/$ipa_name" > "dist/${ipa_name}.sha256"
+            ls -lh "dist/$ipa_name"
+            cat "dist/${ipa_name}.sha256"
+          }
+
+          IPA_FULL="iLykInsta-${VERSION}-ios-unsigned.ipa"
+          IPA_FREE="iLykInsta-${VERSION}-ios-free-appleid.ipa"
+
+          package_variant "full" "ios/OpenInstaCine/OpenInstaCine.entitlements" "$IPA_FULL" "false"
+          package_variant "free-appleid" "ios/OpenInstaCine/OpenInstaCine-FreeAppleID.entitlements" "$IPA_FREE" "true"
+
+          echo "ipa_full=$IPA_FULL" >> "$GITHUB_OUTPUT"
+          echo "ipa_free=$IPA_FREE" >> "$GITHUB_OUTPUT"
+
+      - name: Upload IPA artifacts
         uses: actions/upload-artifact@v4
         with:
           name: iLykInsta-iOS-${{ steps.meta.outputs.version }}-${{ steps.meta.outputs.configuration }}
@@ -214,7 +230,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.meta.outputs.version }}
-          IPA_NAME: ${{ steps.package.outputs.ipa_name }}
+          IPA_FULL: ${{ steps.package.outputs.ipa_full }}
+          IPA_FREE: ${{ steps.package.outputs.ipa_free }}
         run: |
           set -euo pipefail
           TAG="${GITHUB_REF_NAME}"
@@ -222,21 +239,34 @@ jobs:
             TAG="v${VERSION}-ios"
           fi
           NOTES=$(cat <<EOF
-          ## iLykInsta iOS v${VERSION} (未签名自签版)
+          ## iLykInsta iOS v${VERSION}（自签安装版）
 
+          提供两个安装包，请按你的签名方式二选一：
+
+          1. **\`${IPA_FREE}\`（免费 Apple ID 7 天自签专用）**
+             - 适用于 **AltStore / SideStore / Sideloadly / 爱思助手 / 免费个人 Apple ID**
+             - 已剥离 \`HotspotConfiguration\` 与 \`wifi-info\` 付费专属权限，签名零报错
+             - 蓝牙配对唤醒相机 Wi-Fi 后，App 会自动弹出相机 Wi-Fi 名称与密码并自动复制密码，在系统「设置 → 无线局域网」手动连上相机热点并切回 iLykInsta 即可自动拉流
+          2. **\`${IPA_FULL}\`（付费证书 / 自签证书 / 巨魔 TrollStore 版）**
+             - 保留 \`HotspotConfiguration\` 与 \`wifi-info\` 权限，支持一键自动连接相机 Wi-Fi
+             - 若所签证书未勾选 Hotspot 权限，运行时也会自动回退为手动连 Wi-Fi 引导模式
+
+          ### 基本信息
           - **应用名称**：\`iLykInsta\`
           - **Bundle ID**：\`top.iLyk.insta360\`
           - **系统要求**：iOS 17.0+（arm64 真机）
-          - **内嵌权限**：保留 \`HotspotConfiguration\` 与 \`wifi-info\`（支持自动连接 Insta360 Luna 相机 Wi-Fi）
-          - **自签优化**：已移除嵌套 Watch 应用，方便使用个人付费证书 / 自签证书（轻松签、全能签、Sideloadly、zsign 等）或 TrollStore 签名安装
-
-          > 请在签名证书对应的 App ID / 描述文件中勾选 **Hotspot Configuration** 与 **Access WiFi Information** 权限。
+          - **自签优化**：已移除嵌套 Watch 应用，避免多 App ID / 描述文件报错
           EOF
           )
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "dist/$IPA_NAME" "dist/${IPA_NAME}.sha256" --clobber
+            gh release upload "$TAG" \
+              "dist/$IPA_FULL" "dist/${IPA_FULL}.sha256" \
+              "dist/$IPA_FREE" "dist/${IPA_FREE}.sha256" \
+              --clobber
           else
-            gh release create "$TAG" "dist/$IPA_NAME" "dist/${IPA_NAME}.sha256" \
-              --title "iLykInsta v${VERSION} (iOS Unsigned IPA)" \
+            gh release create "$TAG" \
+              "dist/$IPA_FULL" "dist/${IPA_FULL}.sha256" \
+              "dist/$IPA_FREE" "dist/${IPA_FREE}.sha256" \
+              --title "iLykInsta v${VERSION} (iOS)" \
               --notes "$NOTES"
           fi
