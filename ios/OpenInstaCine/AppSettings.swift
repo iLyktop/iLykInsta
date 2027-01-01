@@ -7,14 +7,14 @@ import SwiftUI
 import UIKit
 
 enum OpenInstaCineLinks {
-    static let source = URL(string: "https://github.com/erik-sutton95/OpenInstaCine")
+    static let source = URL(string: "https://github.com/iLyktop/iLykInsta")
     static let support = URL(
-        string: "https://github.com/erik-sutton95/OpenInstaCine/discussions/categories/q-a")
+        string: "https://github.com/iLyktop/iLykInsta/issues")
     static let reportProblem = URL(
-        string: "https://github.com/erik-sutton95/OpenInstaCine/issues/new?template=bug_report.yml"
+        string: "https://github.com/iLyktop/iLykInsta/issues/new"
     )
     static let featureRequest = URL(
-        string: "https://github.com/erik-sutton95/OpenInstaCine/discussions/new?category=ideas")
+        string: "https://github.com/iLyktop/iLykInsta/issues/new")
     static let privacy = URL(string: "https://opencapture.org/openinstacine/privacy")
     static let terms = URL(string: "https://opencapture.org/openinstacine/terms")
 }

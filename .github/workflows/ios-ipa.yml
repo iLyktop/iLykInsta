@@ -1,0 +1,272 @@
+name: Build iOS IPA
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'ios/**'
+      - 'Sources/**'
+      - 'Package.swift'
+      - 'opencine-pins.txt'
+      - 'scripts/checkout-opencine.sh'
+      - '.github/workflows/ios-ipa.yml'
+  push:
+    tags:
+      - 'v*-ios*'
+      - 'ios-v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Optional marketing version override (default: ios/Config/Version.xcconfig)'
+        required: false
+        default: ''
+        type: string
+      configuration:
+        description: 'Xcode build configuration'
+        required: false
+        default: 'Release'
+        type: choice
+        options:
+          - Release
+          - Debug
+      create_release:
+        description: 'Publish built IPAs to GitHub Releases'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-ipa-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build-ipa:
+    name: Build Unsigned iOS IPAs (arm64)
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout iLykInsta
+        uses: actions/checkout@v4
+
+      - name: Select latest stable Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Show Xcode version
+        id: xcode
+        run: |
+          xcodebuild -version
+          echo "version=$(xcodebuild -version | awk 'NR == 1 { print $2 }')" >> "$GITHUB_OUTPUT"
+
+      - name: Install XcodeGen
+        run: |
+          set -euo pipefail
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            if ! HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install xcodegen; then
+              XCODEGEN_VERSION=2.46.0
+              dir="$RUNNER_TEMP/xcodegen-$XCODEGEN_VERSION"
+              mkdir -p "$dir"
+              curl -fsSL --retry 3 -o "$dir/xcodegen.zip" \
+                "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip"
+              unzip -q "$dir/xcodegen.zip" -d "$dir"
+              echo "$dir/xcodegen/bin" >> "$GITHUB_PATH"
+            fi
+          fi
+          xcodegen --version || true
+
+      - name: Checkout pinned OpenCine dependency
+        run: scripts/checkout-opencine.sh
+
+      - name: Restore SwiftPM & Xcode compilation cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/ci-ios-dd/SourcePackages/checkouts
+            ~/ci-ios-dd/SourcePackages/repositories
+          key: ios-ipa-spm-${{ steps.xcode.outputs.version }}-${{ hashFiles('ios/Package.resolved', 'opencine-pins.txt') }}
+          restore-keys: |
+            ios-ipa-spm-${{ steps.xcode.outputs.version }}-
+
+      - name: Generate Xcode project
+        run: |
+          set -euo pipefail
+          (cd ios && xcodegen generate)
+          sh ios/sync-package-resolved.sh
+
+      - name: Resolve build metadata
+        id: meta
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_CONFIG: ${{ inputs.configuration }}
+        run: |
+          set -euo pipefail
+          config="${INPUT_CONFIG:-Release}"
+          version="${INPUT_VERSION:-}"
+          if [ -z "$version" ] && [ "${GITHUB_REF_TYPE:-}" = "tag" ]; then
+            version="${GITHUB_REF_NAME#ios-}"
+            version="${version#v}"
+            version="${version%-ios*}"
+          fi
+          if [ -z "$version" ]; then
+            version="$(awk -F '=' '/^MARKETING_VERSION/ { gsub(/[[:space:]]/, "", $2); print $2; exit }' ios/Config/Version.xcconfig)"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "configuration=$config" >> "$GITHUB_OUTPUT"
+          echo "build_number=${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+          echo "Building iLykInsta iOS $version (build ${GITHUB_RUN_NUMBER}, $config)"
+
+      - name: Build iOS device app (unsigned, arm64)
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          CONFIGURATION: ${{ steps.meta.outputs.configuration }}
+          BUILD_NUMBER: ${{ steps.meta.outputs.build_number }}
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project ios/OpenInstaCine.xcodeproj \
+            -scheme OpenInstaCine \
+            -configuration "$CONFIGURATION" \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath ~/ci-ios-dd \
+            -skipMacroValidation \
+            -skipPackagePluginValidation \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=NO \
+            MARKETING_VERSION="$VERSION" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            ENABLE_USER_SCRIPT_SANDBOXING=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            build
+
+      - name: Package dual IPAs (Paid Cert / TrollStore + Free Apple ID)
+        id: package
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          CONFIGURATION: ${{ steps.meta.outputs.configuration }}
+        run: |
+          set -euo pipefail
+          APP_PATH="$HOME/ci-ios-dd/Build/Products/${CONFIGURATION}-iphoneos/iLykInsta.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "error: built app not found at $APP_PATH" >&2
+            ls -la "$HOME/ci-ios-dd/Build/Products/${CONFIGURATION}-iphoneos" || true
+            exit 1
+          fi
+
+          mkdir -p dist
+
+          package_variant() {
+            local variant="$1"
+            local entitlements="$2"
+            local ipa_name="$3"
+            local manual_only="$4"
+
+            local stage_dir="$RUNNER_TEMP/ipa-stage-${variant}"
+            rm -rf "$stage_dir"
+            mkdir -p "$stage_dir/Payload"
+            cp -R "$APP_PATH" "$stage_dir/Payload/iLykInsta.app"
+
+            # Ensure no nested Watch app is packaged (prevents multi-App-ID sideload errors).
+            rm -rf "$stage_dir/Payload/iLykInsta.app/Watch"
+
+            if [ "$manual_only" = "true" ]; then
+              /usr/libexec/PlistBuddy -c "Delete :ILykManualWiFiFallbackOnly" "$stage_dir/Payload/iLykInsta.app/Info.plist" 2>/dev/null || true
+              /usr/libexec/PlistBuddy -c "Add :ILykManualWiFiFallbackOnly bool true" "$stage_dir/Payload/iLykInsta.app/Info.plist"
+            fi
+
+            if [ -d "$stage_dir/Payload/iLykInsta.app/Frameworks" ]; then
+              find "$stage_dir/Payload/iLykInsta.app/Frameworks" -maxdepth 2 \( -name "*.framework" -o -name "*.dylib" \) -print0 | while IFS= read -r -d '' fw; do
+                codesign --force --sign - "$fw"
+              done
+            fi
+
+            codesign --force --sign - \
+              --entitlements "$entitlements" \
+              --generate-entitlement-der \
+              "$stage_dir/Payload/iLykInsta.app"
+
+            echo "=== [${variant}] Bundle Info.plist ==="
+            /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$stage_dir/Payload/iLykInsta.app/Info.plist"
+            /usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$stage_dir/Payload/iLykInsta.app/Info.plist"
+            /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$stage_dir/Payload/iLykInsta.app/Info.plist"
+            /usr/libexec/PlistBuddy -c "Print :MinimumOSVersion" "$stage_dir/Payload/iLykInsta.app/Info.plist"
+
+            echo "=== [${variant}] Embedded Entitlements ==="
+            codesign -d --entitlements - --xml "$stage_dir/Payload/iLykInsta.app"
+
+            (cd "$stage_dir" && zip -r -y "$GITHUB_WORKSPACE/dist/$ipa_name" Payload >/dev/null)
+            shasum -a 256 "dist/$ipa_name" > "dist/${ipa_name}.sha256"
+            ls -lh "dist/$ipa_name"
+            cat "dist/${ipa_name}.sha256"
+          }
+
+          IPA_FULL="iLykInsta-${VERSION}-ios-unsigned.ipa"
+          IPA_FREE="iLykInsta-${VERSION}-ios-free-appleid.ipa"
+
+          package_variant "full" "ios/OpenInstaCine/OpenInstaCine.entitlements" "$IPA_FULL" "false"
+          package_variant "free-appleid" "ios/OpenInstaCine/OpenInstaCine-FreeAppleID.entitlements" "$IPA_FREE" "true"
+
+          echo "ipa_full=$IPA_FULL" >> "$GITHUB_OUTPUT"
+          echo "ipa_free=$IPA_FREE" >> "$GITHUB_OUTPUT"
+
+      - name: Upload IPA artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: iLykInsta-iOS-${{ steps.meta.outputs.version }}-${{ steps.meta.outputs.configuration }}
+          path: |
+            dist/*.ipa
+            dist/*.sha256
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/') || inputs.create_release == true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          IPA_FULL: ${{ steps.package.outputs.ipa_full }}
+          IPA_FREE: ${{ steps.package.outputs.ipa_free }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          if [ "${GITHUB_REF_TYPE:-}" != "tag" ]; then
+            TAG="v${VERSION}-ios"
+          fi
+          NOTES=$(cat <<EOF
+          ## iLykInsta iOS v${VERSION}（自签安装版）
+
+          提供两个安装包，请按你的签名方式二选一：
+
+          1. **\`${IPA_FREE}\`（免费 Apple ID 7 天自签专用）**
+             - 适用于 **AltStore / SideStore / Sideloadly / 爱思助手 / 免费个人 Apple ID**
+             - 已剥离 \`HotspotConfiguration\` 与 \`wifi-info\` 付费专属权限，签名零报错
+             - 蓝牙配对唤醒相机 Wi-Fi 后，App 会自动弹出相机 Wi-Fi 名称与密码并自动复制密码，在系统「设置 → 无线局域网」手动连上相机热点并切回 iLykInsta 即可自动拉流
+          2. **\`${IPA_FULL}\`（付费证书 / 自签证书 / 巨魔 TrollStore 版）**
+             - 保留 \`HotspotConfiguration\` 与 \`wifi-info\` 权限，支持一键自动连接相机 Wi-Fi
+             - 若所签证书未勾选 Hotspot 权限，运行时也会自动回退为手动连 Wi-Fi 引导模式
+
+          ### 基本信息
+          - **应用名称**：\`iLykInsta\`
+          - **Bundle ID**：\`top.iLyk.insta360\`
+          - **系统要求**：iOS 17.0+（arm64 真机）
+          - **自签优化**：已移除嵌套 Watch 应用，避免多 App ID / 描述文件报错
+          EOF
+          )
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              "dist/$IPA_FULL" "dist/${IPA_FULL}.sha256" \
+              "dist/$IPA_FREE" "dist/${IPA_FREE}.sha256" \
+              --clobber
+          else
+            gh release create "$TAG" \
+              "dist/$IPA_FULL" "dist/${IPA_FULL}.sha256" \
+              "dist/$IPA_FREE" "dist/${IPA_FREE}.sha256" \
+              --title "iLykInsta v${VERSION} (iOS)" \
+              --notes "$NOTES"
+          fi
